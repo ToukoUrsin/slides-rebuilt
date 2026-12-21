@@ -1,4 +1,5 @@
 // Formula bar, sheet tabs (rename, delete, reorder), status bar and the save badge.
+import { rangeLabel } from '../state/app';
 import { useState } from 'react';
 import { Plus, ChevronDown, Cloud, CloudOff, Loader2 } from 'lucide-react';
 import type { App } from '../state/app';

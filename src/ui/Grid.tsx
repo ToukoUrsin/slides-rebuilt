@@ -1,4 +1,5 @@
 // The virtualised grid: only the cells in view exist in the DOM, at any size of sheet.
+import { isError, CellError } from '../engine/values';
 import { useEffect, useLayoutEffect, KeyboardEvent, MouseEvent as RME } from 'react';
 import type { App } from '../state/app';
 import { rangeLabel } from '../state/app';

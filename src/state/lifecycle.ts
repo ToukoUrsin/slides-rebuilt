@@ -55,7 +55,7 @@ export async function resetDemo(app: App) {
 
 export async function flush(app: App) {
   app.saveTimer = null;
-  // another tab saved since app one loaded: never overwrite it silently, wait for the person to choose
+  // another tab saved since this one loaded: never overwrite it silently, wait for the person to choose
   if (app.otherTabChanged) { app.pausedWrite = true; app.emit(); return; }
   const data = app.doc.serialize(app.sheet);
   const upto = app.journal.length;
@@ -68,7 +68,7 @@ export async function flush(app: App) {
     app.saveError = '';
   } catch (e) {
     app.save = 'error';
-    app.saveError = 'Could not save in app browser (' + ((e as Error).message || 'storage error') + '). Your changes stay until you close the tab.';
+    app.saveError = 'Could not save in this browser (' + ((e as Error).message || 'storage error') + '). Your changes stay until you close the tab.';
   }
   app.dirtySince = 0;
   app.emit();

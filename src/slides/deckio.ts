@@ -66,7 +66,7 @@ export async function flush(st: DeckStore) {
     if (!st.dirty) st.save = 'saved';
   } catch (e) {
     st.dirty = true; st.save = 'error';
-    st.saveError = 'Not saved: ' + ((e as Error).message || 'storage failed') + '. Your changes stay in st tab; export a PDF to keep them.';
+    st.saveError = 'Not saved: ' + ((e as Error).message || 'storage failed') + '. Your changes stay in this tab; export a PDF to keep them.';
   }
   st.emit();
 }

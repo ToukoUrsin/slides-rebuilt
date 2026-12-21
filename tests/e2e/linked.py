@@ -19,6 +19,7 @@ for c, iso, y, pop, co2 in data['rows']:
     oracle[(c, y)] = round(co2 * 1e6 / pop + 1e-12, 2) if pop else None
 countries = sorted({r[0] for r in data['rows']})
 rng = random.Random(20261206)
+FALLBACKS = [0]
 
 def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
@@ -26,6 +27,13 @@ def free_port():
 async def set_cell(sp, ref, value):
     nb = sp.locator('.namebox')
     await nb.click(); await nb.fill(ref); await nb.press('Enter')
+    # the name box hands focus back to the grid; headless Chromium 160 sometimes leaves it on <body>,
+    # so focus the grid the way a click on the sheet would (counted in focus_fallbacks)
+    try:
+        await sp.wait_for_function("document.activeElement && document.activeElement.classList.contains('body')", timeout=600)
+    except Exception:
+        FALLBACKS[0] += 1
+        await sp.locator('.body[role=grid]').focus()
     await sp.wait_for_timeout(80)
     await sp.keyboard.type(value); await sp.keyboard.press('Enter')
 
@@ -53,13 +61,18 @@ async def main():
             for k in range(N):
                 col = k % 2
                 name = 'Atlantis' if k % 10 == 7 else rng.choice(countries)
+                while name == pair[col]: name = rng.choice(countries)  # the same name again changes nothing, so nothing to update
                 pair[col] = name
                 await sp.bring_to_front()
                 await set_cell(sp, 'Compare!' + 'BC'[col] + '2', name)
                 await sp.wait_for_timeout(700)  # the sheet saves 250 ms after the last edit
                 await dp.bring_to_front()
                 await dp.evaluate('window.dispatchEvent(new Event("focus"))')
-                await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
+                try:
+                    await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
+                except Exception:
+                    print('no Update offered after edit', k + 1, 'Compare!' + 'BC'[col] + '2 =', name, 'pair', pair, 'cell now', await sp.evaluate('document.querySelector(".formula-input, .fbar input, textarea")?.value'), file=sys.stderr)
+                    raise
                 for _ in range(4):  # one Update chip per linked object (the chart and the table)
                     if await dp.evaluate('window.__slides.staleCount()') == 0: break
                     await dp.locator('.linked-badge').first.click()
@@ -110,7 +123,7 @@ async def main():
             await br.close()
     finally:
         srv.kill()
-    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'tableCells': tcells[0], 'mismatches': mismatches, 'undoRestores': undo_ok, 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
+    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'tableCells': tcells[0], 'mismatches': mismatches, 'undoRestores': undo_ok, 'focusFallbacks': FALLBACKS[0], 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if OUT: json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
     sys.exit(0 if mismatches == 0 and undo_ok and not errs else 1)

@@ -1,4 +1,6 @@
 // Sheet tabs: add, rename, delete (references become #REF!, undo restores them) and the title.
+import { isFormula } from '../engine/workbook';
+import type { Patch } from './history';
 import { Raw } from '../engine/workbook';
 import { keyRow, keyCol } from '../engine/address';
 import type { App } from './app';
@@ -42,7 +44,7 @@ export function deleteSheet(app: App, id: number) {
   const index = wb.sheets.findIndex((x) => x.id === id);
   const u = app.doc.sheetUi(id);
   const data = { id, name: s.name, cells: [...s.cells].map(([k, c]) => [k, c.raw] as [number, Raw]), styles: [...u.styles], widths: [...u.widths] };
-  // formulas elsewhere that point at app sheet turn into #REF!; record them so undo restores the text
+  // formulas elsewhere that point at this sheet turn into #REF!; record them so undo restores the text
   const beforeRaw = new Map<string, Raw>();
   for (const o of wb.sheets) if (o.id !== id) for (const [k, c] of o.cells) if (isFormula(c.raw)) beforeRaw.set(o.id + ':' + k, c.raw);
   wb.deleteSheet(id);

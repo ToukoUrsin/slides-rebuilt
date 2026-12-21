@@ -12,7 +12,7 @@ export async function refreshLinks(st: DeckStore, reload: boolean) {
   catch (e) { st.linkError = (e as Error).message; st.emit(); return; }
   const live = new Map<string, Live>();
   // a linked object that was never filled (the built-in dossier) takes the values of the sample workbook as shipped,
-  // so if st browser's sheet was changed the deck says so instead of redrawing quietly
+  // so if this browser's sheet was changed the deck says so instead of redrawing quietly
   const empty = st.deck.slides.some((s) => s.els.some((e) => e.link && (e.type === 'chart' ? !e.chart?.at : e.type === 'table' ? !e.table?.at : false)));
   const base = empty ? await seedDoc().catch(() => doc) : doc;
   for (const s of st.deck.slides) for (const e of s.els) {

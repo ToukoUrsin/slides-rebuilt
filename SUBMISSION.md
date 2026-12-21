@@ -1,11 +1,11 @@
 # Round 1 submission text
 
-Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms. Numbers come from numbers.json. Submitted 2026-12-06: Unstop Idea submission saved; haX.baby Round 1 reference CLN-R1-H3KY58 (registration CLN-J4CTT2).
+Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This file holds the exact text entered in the forms. Numbers come from numbers.json. First submitted 2026-12-06 (haX.baby Round 1 reference CLN-R1-H3KY58, registration CLN-J4CTT2); this is the updated text.
 
 ## Unstop: Idea submission
 
 - Complete Idea: the dossier PDF, made in the editor at https://hk-clone-hackathon-hax-ba.fly.dev and exported with its own Export PDF
-- GitHub: https://github.com/ToukoUrsin/sheets-rebuilt
+- GitHub: https://github.com/ToukoUrsin/slides-rebuilt
 - Deployed link: https://hk-clone-hackathon-hax-ba.fly.dev
 
 ## haX.baby workspace, Step 3
@@ -22,16 +22,16 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 
 **Reference product URL:** https://workspace.google.com/products/slides/
 
-**Flagship repository:** https://github.com/ToukoUrsin/sheets-rebuilt
+**Flagship repository:** https://github.com/ToukoUrsin/slides-rebuilt
 
 **Past shipped work**
 
-1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev  
-   What does this prove? Presentation editor built from scratch, no contentEditable: 29 hostile-edit cases pass 85/85 runs in Chromium, WebKit and Firefox; its PDF export puts 2,000 of 2,017 words within 1 px of the screen; a chart linked to my own spreadsheet engine (111/111 match LibreOffice): 0 wrong of 1,854 values.
-2. **Fearless Forecast** (live app): https://hk-cloud9.fly.dev  
-   What does this prove? Predicts the next ban or pick in a League of Legends Fearless series: 54.7% top-5 accuracy against 45.5% for the best simple ranking on 9,032 held-out 2026 actions. I ship a measured product end to end, data to deployed UI.
-3. **SteadyBeat** (live app): https://hk-qnx.fly.dev  
-   What does this prove? A four-bed ECG central station on QNX 8.0 that you can crash from a web page; the system restarts the part and no beat is lost. Systems and fault-handling work, not only UI.
+1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev/proof  
+   What does this prove? An editor built from scratch, no contentEditable. Open /proof and press Run all checks: hostile edits replayed in the real editor, 111/111 formula cases vs LibreOffice, 0 wrong of 1,854 linked values, the recalculation speed-up, in your browser.
+2. **Vire** (live app): https://vire.fly.dev  
+   What does this prove? Junction 2026, Helsinki: 2nd overall and winner of the Beyond the Clinic challenge (team entry). Source: Junction's closing ceremony video, youtube.com/watch?v=nYNQgYVjsHo at 1:44:35. Code: github.com/ToukoUrsin/vire
+3. **Dry Run** (live app): https://dryrun-junction-2026.fly.dev  
+   What does this prove? Junction 2026: winner, Best Use of Tiger Data (team entry; closing ceremony at 1:38:52). A robot brick-sorting station in simulation, every run recorded and shown live. Code: github.com/ToukoUrsin/dry-run
 
 ### Visual system, design tokens & responsive plan (desktop → 390px)
 
@@ -55,7 +55,7 @@ SlidesApp
 - SlideView, the one renderer: ElView → TextBody, Chart (SVG), Table; also used by Present, Explode and the print pages
 - Dialogs (link a chart or table, shortcuts, open), Present, Explode, PrintPages, Toast
 
-State: one DeckStore holds the deck (plain JSON: slides → elements → paragraphs → runs), selection, the text caret and the undo stack; React reads it through useSyncExternalStore. Text is a flat model, one string plus one mark per character, so every edit is a splice and the caret is one number. Undo stores snapshots (300 steps); typing merges word by word and undo returns to the slide and caret where the change was made.
+Code: every source file is under 300 lines (scripts/size-gate.mjs). State: one DeckStore holds the deck (plain JSON: slides → elements → paragraphs → runs), selection, the text caret and the undo stack; React reads it through useSyncExternalStore. Text is a flat model, one string plus one mark per character, so every edit is a splice and the caret is one number. Undo stores snapshots (300 steps); typing merges word by word and undo returns to the slide and caret where the change was made.
 
 Persistence: IndexedDB, 400 ms after the last change and on page hide. The built-in dossier is read-only; the first edit forks it to /d/<id> and says so. If another tab saves the same deck, an idle tab loads the newer version and a tab with unsaved changes pauses saving and asks which version to keep. Storage full or blocked shows a banner and keeps the tab working. Linked charts keep a snapshot; when the sheet changes a badge on the object and a toolbar button offer Update, and undo puts the old values back.
 
@@ -78,10 +78,11 @@ Edge cases handled (each one tested):
 - Linked sheet renamed or deleted: the chart keeps its last values and says the link is broken.
 
 Verification, all in the repository:
-1. Hostile-edit suite: 29 cases with real key presses in Playwright, 85/85 runs pass in Chromium 156, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
-2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,000 of 2,017 within 1 px.
+0. Rerun the numbers yourself: https://hk-clone-hackathon-hax-ba.fly.dev/proof replays hostile edits in the real editor, the LibreOffice cases, the linked chart and the benchmark in your browser.
+1. Hostile-edit suite: 29 cases with real key presses in Playwright, 85/85 runs pass in Chromium 160, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
+2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,108 of 2,132 within 1 px.
 3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
-4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 17.3× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
+4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 13.2× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
 
 Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
 

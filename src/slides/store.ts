@@ -1,5 +1,6 @@
 // The deck controller: state, selection, undo/redo and the command surface. Command groups live in
 // deckio.ts, commands.ts, textedit.ts and linkops.ts; React reads the store through useSyncExternalStore.
+import type { DeckRecord } from './db';
 import { Deck, El, Slide, validDeck, text, W, H } from './model';
 import { Flat, toFlat, slice } from './text';
 import { getDeck, listDecks } from './db';
@@ -8,7 +9,7 @@ import type { ChartSnap, TableSnap, Link } from './model';
 import { dossierDeck } from './dossier';
 import { init as init_, reloadFromStorage as reloadFromStorage_, fork as fork_, makeCopy as makeCopy_, newDeck as newDeck_, flush as flush_ } from './deckio';
 import { addShapeAt as addShapeAt_, addShape as addShape_, remove as remove_, duplicate as duplicate_, nudge as nudge_, order as order_, set as set_, addSlide as addSlide_, dupSlide as dupSlide_, delSlide as delSlide_, moveSlide as moveSlide_ } from './commands';
-import { startEdit as startEdit_, stopEdit as stopEdit_, caret as caret_, replace as replace_, deleteDir as deleteDir_, toggle as toggle_, clipboard as clipboard_ } from './textedit';
+import { startEdit as startEdit_, stopEdit as stopEdit_, caret as caret_, replace as replace_, deleteDir as deleteDir_, toggle as toggle_, clipboard as clipboard_, type as type_ } from './textedit';
 import { refreshLinks as refreshLinks_, updateLinked as updateLinked_, insertLinked as insertLinked_ } from './linkops';
 
 export interface Edit { id: string; a: number; f: number; compose: string | null; pending: number | null; fresh?: boolean }

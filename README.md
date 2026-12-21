@@ -1,80 +1,91 @@
-# Slides, rebuilt (and Sheets, rebuilt)
+# Slides, rebuilt
 
-A clean-room presentation editor, written from scratch for the haX.baby Clone Hackathon with Google Slides as the reference product, linked to a clean-room spreadsheet with its own formula engine. **Clone Hackathon build · not affiliated with Google.**
+A presentation editor written from scratch, with Google Slides as the reference, linked to a spreadsheet written from scratch with its own formula engine. The Round 1 dossier for the haX.baby Clone Hackathon is a deck made in this editor and exported by its own Export PDF. **Clone Hackathon build · not affiliated with Google.**
 
-- **Live deck editor:** https://hk-clone-hackathon-hax-ba.fly.dev (opens on the Round 1 dossier, which was written in this editor and exported from it)
-- Spreadsheet: https://hk-clone-hackathon-hax-ba.fly.dev/sheets (5,668 rows of real CO2 data)
-- Benchmark in your browser: https://hk-clone-hackathon-hax-ba.fly.dev/bench
-- Walkthrough video (no sound): https://hk-clone-hackathon-hax-ba.fly.dev/walkthrough.mp4
+- **Live editor:** https://hk-clone-hackathon-hax-ba.fly.dev (opens on the dossier; your first edit makes your own copy in your browser)
+- **Check every number yourself:** https://hk-clone-hackathon-hax-ba.fly.dev/proof (runs in your browser, nothing is sent or saved)
+- **Spreadsheet:** https://hk-clone-hackathon-hax-ba.fly.dev/sheets (5,668 rows of real CO2 data)
 
-Built by Touko Ursin with AI agents (Claude). Every number below and in the deck comes from [numbers.json](numbers.json) on this commit.
+## Check it in two minutes
 
-## Try it in one minute
+1. Open **/proof** and press **Run all checks**. The page drives the real editor in a frame with the events your browser sends after a key press, an IME or a paste, runs the 111 formula cases against LibreOffice's answers, puts 30 random countries through the linked chart and compares every value with the raw data, and times the recalculation. Every failure is listed.
+2. Open the live editor, double-click any text and type. The URL changes to `/d/<id>`: that copy is yours; the original stays as it is.
+3. Go to slide 9, open **/sheets**, type another country in `Compare!B2`, come back: the chart and table say the sheet changed. Press **Update**, then **Ctrl+Z**.
+4. Press **X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** for a PDF with real text.
 
-1. Open the live link. You are looking at the dossier. Double-click any text and type: your first edit makes your own copy (the URL changes to `/d/<id>`; the original stays as it is).
-2. Go to slide 9. The chart reads `Compare!A3:C29` and the table `Compare!A25:D29` from the spreadsheet. Open `/sheets`, type another country in `Compare!B2`, come back: both say the sheet changed. Press **Update**, then **Ctrl+Z** to put the old values back.
-3. Press **X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** to print the deck to a PDF with real text.
+## Numbers
 
-## The numbers
+From [numbers.json](numbers.json) on this commit, measured by `tests/e2e/full.sh` (the same suites as below, in one run).
 
-| What | Result |
+| Check | Result |
 |---|---|
-| Hostile-edit suite (Playwright, real keys) | 29 cases in each of Chromium 156, WebKit 27, Firefox 157; 85/85 runs pass (the real-IME case runs in Chromium only, so 29 + 28 + 28) |
-| PDF export vs screen | 2,000 of 2,017 words within 1 px of where the editor draws them, matched word for word with pdftotext; 2 read differently (a lone comma after a bold run), the other 15 off by at most 5.2 px (the worst is a colour emoji) |
-| Linked chart and table | 0 wrong values out of 1,854 (1,404 chart bars, 450 table cells) after 30 random edits typed into the Sheets UI, each checked against the raw CO2 file |
-| Formula engine vs LibreOffice | 111/111 held-out cases match |
-| Incremental recalculation | 162 of 17,220 formulas in 6.47 ms median (95% CI 6.39–6.64), against 112.1 ms for all: 17.3× faster; 0 mismatches over 40 edits |
+| Hostile-edit suite, real key presses (Playwright) | 85/85 runs pass: 29 cases in Chromium 160, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only) |
+| Formula engine vs LibreOffice Calc | 111/111 held-out cases match |
+| Linked chart and table vs the raw CO2 file | 0 wrong of 1,854 values after 30 random edits typed into the Sheets UI |
+| PDF export (this dossier) vs the screen | 2,108 of 2,132 words within 1 px of where the editor draws them |
+| Incremental recalculation | 162 of 17,220 formulas in 7.84 ms (median) against 103.5 ms for all: 13.2× faster, 0 mismatches over 40 edits |
 | Unit and engine tests (Vitest) | 202 pass, 0 fail |
 
-Timings measured on 4 cores (AMD EPYC), Node v22.23.4.
-
-The hostile-edit cases: IME composition (synthetic composition events everywhere, plus the real Chromium IME through CDP), rich HTML paste with a script tag and an image with onerror (must not run), a 10,000-character paste, a paste over the 100,000-character limit (in a box and onto the slide), a box growing to fit a long paste (checked against what is drawn), a wrapped paragraph followed by Enter (paragraphs must not overlap), a paste onto the slide making a box sized to its text, a rectangle drawn by dragging, Back after the first edit returning to the original, Esc closing the shortcuts dialog, emoji ZWJ sequences and flags, Hebrew and Arabic paragraphs, delete across bold and italic runs, select all then type, bold at a collapsed caret, Enter and Backspace joins, arrow up and down between lines, word jump and word delete, undo across slides, copy keeping marks, an empty new text box disappearing, click to place the caret and drag to select, and reload persistence. Any page error or console error fails the case. Firefox runs in a remote container (tests/e2e/ffrun.sh).
+Timings: 4 cores, Intel(R) Xeon(R) Processor @ 2.60GHz, Node v22.23.4.
 
 ### Reproduce
 
 ```sh
 npm ci
-npm run dev                                   # http://localhost:5173
+npm test                                          # unit, engine and the LibreOffice oracle
 npx vite build --outDir webout
-python3 tests/e2e/hostile.py webout chromium tests/out/hostile-chromium.json   # also: webkit, firefox
-python3 tests/e2e/linked.py webout 30 tests/out/linked.json
-python3 tests/e2e/pdf.py webout dossier.pdf tests/out/pdf.json
-npm run numbers                               # all unit tests, the benchmark, then rewrites numbers.json
+python3 tests/e2e/hostile.py webout chromium out.json   # also webkit, firefox
+python3 tests/e2e/linked.py webout 30 linked.json
+python3 tests/e2e/pdf.py webout dossier.pdf pdf.json
+sh tests/e2e/full.sh                              # all of it, then numbers.json and dossier.pdf
 ```
 
-## Architecture
+## Code map
+
+Every source file is under 300 lines and 16 KB; `node scripts/size-gate.mjs` checks it and prints the table.
 
 ```
-src/slides/   text.ts       flat text model: one string + one mark per character, grapheme and word movement
-                            (Intl.Segmenter), splice, toggle marks, HTML paste reader (inert, narrow schema)
-              store.ts      DeckStore: deck, selection, caret, undo (JSON snapshots, typing merged by word),
-                            fork on first edit, IndexedDB saving, linked-object refresh and Update
-              SlideView.tsx the one renderer: editor, filmstrip, present, explode and print all use it
-              Stage.tsx     pointer and keyboard grammar: move/resize with smart guides, marquee, caret and
-                            selection drawn from DOM ranges, hidden textarea for keys, IME and clipboard
-              SlidesApp.tsx title bar, menus, toolbar, filmstrip, dialogs, present, explode, print pages
-              linked.ts     reads a sheet range through the spreadsheet's own engine into a chart or table
-              dossier.ts    the Round 1 dossier, as a deck
-src/engine/   parser, dependency graph with incremental recalculation, 37 functions (shared with Slides)
-src/state/    the spreadsheet controller, undo as reversible patches, IndexedDB
-src/ui/       the spreadsheet: virtualised grid, formula input, chrome
+src/slides/   the editor
+  model.ts, text.ts        the deck as plain JSON; text as one string plus one mark per character
+  store.ts                 the deck store: selection, undo/redo, the command surface React calls
+  commands.ts, textedit.ts, deckio.ts, linkops.ts   command groups: objects and slides, text, saving, linked data
+  Stage.tsx + stage*.ts    the canvas: pointer grammar, keys and IME through one hidden textarea, geometry
+  SlideView.tsx            the one renderer (editor, filmstrip, present, explode, print)
+  SlidesApp.tsx + Toolbar, Filmstrip, Dialogs, Present   the shell
+  dossier*.ts              the Round 1 dossier, as a deck
+src/engine/   parser, values, functions (+ args, conditional), dependency graph, incremental recalculation
+src/state/    the spreadsheet controller and its command groups (selection, editing, clipboard, fill, sheets)
+src/ui/       the spreadsheet UI: virtualised grid, formula input, toolbar, tabs, menus
+src/proof/    what /proof runs in the browser (the oracle comparison is shared with the Vitest suite)
 ```
 
-Text editing does not use contentEditable. The text box is drawn from the model; a hidden textarea receives typing, IME composition, paste and the phone keyboard, and every edit is a splice on one string. That is why the same keys give the same document in Chromium, WebKit and Firefox.
+## Decisions
+
+- **One hidden textarea instead of contentEditable.** contentEditable lets each browser write its own HTML; here the text box is drawn from the model and every key, IME composition and paste arrives as an event on one textarea. That is why the same keys give the same document in Chromium, WebKit and Firefox.
+- **Text as one string plus one mark per character.** Every edit is a splice and the caret is one number; runs are rebuilt for drawing. Rejected: a tree of runs, where a delete across bold and italic has to merge nodes.
+- **Undo as snapshots of plain JSON**, typing merged word by word. Rejected: inverse operations for every command, more code for the same result at this deck size.
+- **The original dossier is read-only; the first edit forks a copy** to `/d/<id>` in IndexedDB, so every judge sees the same original.
+- **Spreadsheet: a dependency graph with incremental recalculation** (Kahn order, Tarjan for loops, a hash index for SUMIF-style ranges). Rejected: recomputing everything, 13× slower on the sample workbook.
 
 ## What is real, synthetic or simulated
 
-- **Real:** the CO2 data (Our World in Data, values unchanged), the editor, the engine, every measurement.
-- **Synthetic:** the benchmark edits and the linked-chart edits are seeded random changes; the hostile inputs are hand-written.
-- **Simulated:** nothing. There is no server: both apps run and save in your browser.
+- **Real:** the CO2 data (Our World in Data, CC BY 4.0, values unchanged), the editor, the engine, every measurement.
+- **Synthetic:** the benchmark and linked-chart edits are seeded random changes; the hostile inputs are hand-written; /proof replays events with JavaScript (the Playwright suite uses real key presses).
+- **Simulated:** nothing. There is no server; both apps run and save in your browser.
 
 ## Limits
 
-Slides: no images, no tables you type into (linked tables only), no lists or line spacing, no grouping or rotation, no comments, no real-time collaboration or sharing. Decks live in the browser that made them. Sheets: no row and column insert, dates, sorting, merged cells or charts inside the sheet.
+Slides: no images, no tables you type into (linked tables only), no lists or line spacing, no grouping or rotation, no comments or real-time collaboration. Decks live in the browser that made them. Sheets: no row and column insert, dates, sorting, merged cells or charts inside the sheet.
+
+## Earlier work
+
+- **Vire** (Junction 2026, Helsinki): 2nd overall and winner of the Beyond the Clinic challenge, team entry. Live: https://vire.fly.dev · code: https://github.com/ToukoUrsin/vire
+- **Dry Run** (Junction 2026): winner, Best Use of Tiger Data, team entry. Live: https://dryrun-junction-2026.fly.dev · code: https://github.com/ToukoUrsin/dry-run
+- Source for both: the Junction 2026 Closing Ceremony on Junction's YouTube channel, https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s (Vire, 1:44:35) and &t=5932s (Dry Run, 1:38:52).
 
 ## AI disclosure
 
-Built by Touko Ursin with AI coding agents (Claude, by Anthropic, through Claude Code). Touko set the brief, the quality bar and the hackathon process the agents work to; the agents designed and wrote the code, tests and the dossier deck; separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. No template or UI kit. No code, style, icon, font or asset of the reference product was copied or scraped.
+Built with AI coding agents (Claude, by Anthropic, through Claude Code), directed by Touko Ursin, who set the brief, the quality bar and the process, and decides what ships. The agents wrote the code, tests and the dossier deck; separate agents wrote the formula oracle cases without seeing the engine. No template or UI kit. No code, style, icon, font or asset of the reference product was copied or scraped.
 
 ## Credits and licence
 
@@ -83,3 +94,5 @@ Built by Touko Ursin with AI coding agents (Claude, by Anthropic, through Claude
 - Icons: Lucide (ISC). Libraries: React, Vite, Vitest (MIT), Playwright (Apache 2.0) for the browser tests.
 - Google Slides and Google Sheets are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.
 - Code: MIT, see [LICENSE](LICENSE). Round 1 form text: [SUBMISSION.md](SUBMISSION.md).
+
+Built by AI agents (Claude) run by Touko Ursin.

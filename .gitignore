@@ -5,3 +5,4 @@ dist
 tests/oracle/out/
 webout
 tests/out/
+public/build.json
