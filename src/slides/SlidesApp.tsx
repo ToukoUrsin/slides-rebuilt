@@ -15,6 +15,7 @@ import './slides.css';
 import './slides-modes.css';
 
 function SaveBadge({ s }: { s: DeckStore }) {
+  if (s.scratch) return <span className="badge">Scratch copy · nothing is saved</span>;
   if (s.isOriginal) return <span className="badge orig">Original · your first edit makes your own copy</span>;
   if (s.save === 'error') return <span className="badge err"><CloudOff size={13} /> Not saved</span>;
   if (s.save === 'saving' || s.hasUnsaved()) return <span className="badge"><Cloud size={13} /> Saving…</span>;
