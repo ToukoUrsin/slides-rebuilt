@@ -120,7 +120,7 @@ export function partB(add: Add) {
   const past: [string, string, string, string][] = [
     ['Vire', 'Junction 2026, Helsinki · 2nd overall and winner of the Beyond the Clinic challenge (team entry)', 'vire.fly.dev · github.com/ToukoUrsin/vire', 'https://vire.fly.dev/'],
     ['Source', 'Junction 2026 Closing Ceremony, on Junction\'s own YouTube channel: the 2nd-place announcement at 1:44:35', 'youtube.com/watch?v=nYNQgYVjsHo', 'https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s'],
-    ['The Even-Parity Tell', 'Junction Quantum Hack 2026 · main prize and 1st in the QMill challenge, team hell0 (Aalto). QMill\'s article names the team and interviews me', 'qmill.com/en/qmill-at-junction-quantum-hack-2026- · github.com/ToukoUrsin/even-parity-tell', 'https://qmill.com/en/qmill-at-junction-quantum-hack-2026-'],
+    ['The Even-Parity Tell', 'Junction Quantum Hack 2026 · main prize, team hell0 (Aalto); QMill\'s article names the team and interviews me', 'qmill.com/en/qmill-at-junction-quantum-hack-2026- · github.com/ToukoUrsin/even-parity-tell', 'https://qmill.com/en/qmill-at-junction-quantum-hack-2026-'],
   ];
   add([
     ...head('Before this event', 'Earlier results you can check'),

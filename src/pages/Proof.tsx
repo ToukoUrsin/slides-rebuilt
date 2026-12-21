@@ -86,6 +86,7 @@ export default function Proof() {
   };
 
   const both = [...rows, ...prow];
+  const skipped = both.filter((r) => r.status === 'skip').length;
   const passed = both.filter((r) => r.status === 'pass').length, ran = both.filter((r) => r.status === 'pass' || r.status === 'fail').length;
   const om = oracle ? oracle.filter((r) => r.ok).length : 0;
   const speed = bench ? median(bench.full) / median(bench.inc) : 0;
@@ -101,7 +102,7 @@ export default function Proof() {
           <span className="muted" role="status">{busy}</span>
         </div>
         <div className="stats proof-stats">
-          <div><b>{ran ? passed + '/' + ran : '–'}</b><span>editor checks pass (edits, saving, two tabs)</span></div>
+          <div><b>{ran ? passed + '/' + ran : '–'}</b><span>editor checks pass (edits, saving, two tabs){skipped ? ', ' + skipped + ' skipped in this browser' : ''}</span></div>
           <div><b>{oracle ? om + '/' + oracle.length : '–'}</b><span>formula cases match LibreOffice Calc</span></div>
           <div><b>{linked ? k(linked.wrong.length) + ' wrong' : '–'}</b><span>{linked ? 'of ' + k(linked.values) + ' linked values' : 'linked chart and table values'}</span></div>
           <div><b>{bench ? speed.toFixed(1) + '×' : '–'}</b><span>faster recalculation{bench ? ', ' + bench.mismatches + ' mismatches' : ''}</span></div>

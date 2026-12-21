@@ -55,7 +55,7 @@ export function partA(add: Add) {
     box(46, 300, 300, 34, 'Stage textarea (hidden): keys, IME, paste', B3),
     ...card(46, 384, 420, 108, P('**DeckStore** (src/slides/store.ts)', 'Holds the deck, selection, text caret and undo stack. Views subscribe with useSyncExternalStore; every command is one method.'), { size: 13 }),
     ...card(494, 384, 420, 108, P('**Shared with Sheets**', 'Workbook (parser, dependency graph, ' + n.functions + ' functions) and number formats. linked.ts reads the spreadsheet through them.'), { size: 13 }),
-    text(596, 240, 320, 50, P('Filmstrip, Present, Explode and Print all draw through SlideView, so the PDF is what the editor shows.'), { size: 12, color: MUTED }),
+    text(596, 240, 320, 50, P('One renderer: SlideView draws them all.'), { size: 12, color: MUTED }),
   ]);
 
   // 5 visual system
