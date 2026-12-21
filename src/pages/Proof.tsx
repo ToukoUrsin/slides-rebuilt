@@ -113,7 +113,7 @@ export default function Proof() {
         <ul className="cases">
           {CASES.map((c, i) => <li key={c.id}><Chip s={rows[i].status} /><span>{c.title}</span>{rows[i].note && <em>{rows[i].note}</em>}</li>)}
         </ul>
-        <p className="fine">These 9 cases use events made by JavaScript. The full suite, 29 cases with real key presses in Chromium, WebKit and Firefox, runs in Playwright (<a href={REPO + '/blob/main/tests/e2e/hostile.py'}>tests/e2e/hostile.py</a>); its last run is in section 6.</p>
+        <p className="fine">These 9 cases use events made by JavaScript. The full suite, with real key presses in Chromium, WebKit and Firefox, runs in Playwright (<a href={REPO + '/blob/main/tests/e2e/hostile.py'}>tests/e2e/hostile.py</a>); its last run is in section 6.</p>
 
         <h2>2 · Saving, reload and two tabs</h2>
         <p>Two frames open the same deck, like two tabs. These cases use this browser's real storage and delete the deck they make when they finish.</p>

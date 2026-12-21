@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T03:23:03.583Z",
+  "generatedAt": "2026-12-21T03:50:29.273Z",
   "machine": {
     "node": "v22.23.4",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
@@ -14,32 +14,32 @@
   "workbook": {
     "formulas": 17220,
     "sheets": 4,
-    "openMs": 314.279
+    "openMs": 353.371
   },
   "functions": 37,
   "edits": 40,
   "incremental": {
-    "medianMs": 7.612,
+    "medianMs": 6.88,
     "ci95": [
-      7.227,
-      7.911
+      6.725,
+      7.213
     ],
     "medianCells": 162,
     "maxCells": 162
   },
   "full": {
-    "medianMs": 99.546,
+    "medianMs": 114.149,
     "ci95": [
-      97.823,
-      101.899
+      112.936,
+      115.828
     ],
     "cells": 17220
   },
   "speedup": {
-    "median": 13.078,
+    "median": 16.592,
     "ci95": [
-      12.445,
-      13.918
+      15.819,
+      17.066
     ]
   },
   "mismatches": 0,
@@ -55,7 +55,7 @@
   "slides": {
     "suite": {
       "cases": 30,
-      "passed": 86,
+      "passed": 88,
       "total": 88,
       "engines": [
         "Chromium 160",
