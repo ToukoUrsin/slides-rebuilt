@@ -80,9 +80,9 @@ Edge cases handled (each one tested):
 Verification, all in the repository:
 0. Rerun the checks yourself: https://hk-clone-hackathon-hax-ba.fly.dev/proof replays 9 hostile edits in the real editor, the 111 LibreOffice cases, the linked chart and the benchmark in your browser, and publishes the last full run case by case.
 1. Hostile-edit suite: 29 cases with real key presses in Playwright, 85/85 runs pass in Chromium 160, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
-2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,108 of 2,132 within 1 px.
+2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,153 of 2,229 within 1 px.
 3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
-4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 13.2× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
+4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 14.2× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
 
 Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
 

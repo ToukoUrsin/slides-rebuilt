@@ -8,7 +8,7 @@ A presentation editor written from scratch, with Google Slides as the reference,
 
 ## Check it in two minutes
 
-1. Open **/proof** and press **Run all checks**. The page drives the real editor in a frame with the events your browser sends after a key press, an IME or a paste, runs the 111 formula cases against LibreOffice's answers, puts 30 random countries through the linked chart and compares every value with the raw data, and times the recalculation. Every failure is listed.
+1. Open **/proof** and press **Run all checks**. Four checks run in your browser: the page drives the real editor in a frame with the events your browser sends after a key press, an IME or a paste, runs the 111 formula cases against LibreOffice's answers, puts 30 random countries through the linked chart and compares every value with the raw data, and times the recalculation. Every failure is listed. The two checks a page cannot run (real key presses in three engines, the PDF word check) are published there from the last full run, case by case.
 2. Open the live editor, double-click any text and type. The URL changes to `/d/<id>`: that copy is yours; the original stays as it is.
 3. Go to slide 9, open **/sheets**, type another country in `Compare!B2`, come back: the chart and table say the sheet changed. Press **Update**, then **Ctrl+Z**.
 4. Press **Shift+X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** for a PDF with real text.
@@ -22,8 +22,8 @@ From [numbers.json](numbers.json) on this commit, measured by `tests/e2e/full.sh
 | Hostile-edit suite, real key presses (Playwright) | 85/85 runs pass: 29 cases in Chromium 160, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only) |
 | Formula engine vs LibreOffice Calc | 111/111 held-out cases match |
 | Linked chart and table vs the raw CO2 file | 0 wrong of 1,854 values after 30 random edits typed into the Sheets UI |
-| PDF export (this dossier) vs the screen | 2,108 of 2,132 words within 1 px of where the editor draws them |
-| Incremental recalculation | 162 of 17,220 formulas in 7.84 ms (median) against 103.5 ms for all: 13.2× faster, 0 mismatches over 40 edits |
+| PDF export (this dossier) vs the screen | 2,153 of 2,229 words within 1 px of where the editor draws them |
+| Incremental recalculation | 162 of 17,220 formulas in 11.81 ms (median) against 167.2 ms for all: 14.2× faster, 0 mismatches over 40 edits |
 | Unit and engine tests (Vitest) | 202 pass, 0 fail |
 
 Timings: 4 cores, Intel(R) Xeon(R) Processor @ 2.60GHz, Node v22.23.4.
@@ -65,7 +65,7 @@ src/proof/    what /proof runs in the browser (the oracle comparison is shared w
 - **Text as one string plus one mark per character.** Every edit is a splice and the caret is one number; runs are rebuilt for drawing. Rejected: a tree of runs, where a delete across bold and italic has to merge nodes.
 - **Undo as snapshots of plain JSON**, typing merged word by word. Rejected: inverse operations for every command, more code for the same result at this deck size.
 - **The original dossier is read-only; the first edit forks a copy** to `/d/<id>` in IndexedDB, so every judge sees the same original.
-- **Spreadsheet: a dependency graph with incremental recalculation** (Kahn order, Tarjan for loops, a hash index for SUMIF-style ranges). Rejected: recomputing everything, 13× slower on the sample workbook.
+- **Spreadsheet: a dependency graph with incremental recalculation** (Kahn order, Tarjan for loops, a hash index for SUMIF-style ranges). Rejected: recomputing everything, 14× slower on the sample workbook.
 
 ## What is real, synthetic or simulated
 
