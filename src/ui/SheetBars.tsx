@@ -30,7 +30,8 @@ export function FormulaBar({ app }: { app: App }) {
                 : '"' + t + '" is not a cell or range like B7 or A1:C10.');
             }
             setBox(null);
-            app.focusGrid();
+            // focus the grid now and again after React has drawn the new selection (a switched sheet redraws the grid)
+            app.focusGrid(); requestAnimationFrame(() => app.focusGrid());
           } else if (e.key === 'Escape') { setBox(null); app.focusGrid(); }
         }}
       />
