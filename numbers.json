@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T02:53:17.392Z",
+  "generatedAt": "2026-12-21T03:23:03.583Z",
   "machine": {
     "node": "v22.23.4",
     "cpu": "Intel(R) Xeon(R) Processor @ 2.60GHz",
@@ -14,32 +14,32 @@
   "workbook": {
     "formulas": 17220,
     "sheets": 4,
-    "openMs": 543.9
+    "openMs": 314.279
   },
   "functions": 37,
   "edits": 40,
   "incremental": {
-    "medianMs": 11.809,
+    "medianMs": 7.612,
     "ci95": [
-      11.264,
-      13.286
+      7.227,
+      7.911
     ],
     "medianCells": 162,
     "maxCells": 162
   },
   "full": {
-    "medianMs": 167.153,
+    "medianMs": 99.546,
     "ci95": [
-      160.332,
-      182.96
+      97.823,
+      101.899
     ],
     "cells": 17220
   },
   "speedup": {
-    "median": 14.155,
+    "median": 13.078,
     "ci95": [
-      12.709,
-      15.467
+      12.445,
+      13.918
     ]
   },
   "mismatches": 0,
@@ -54,13 +54,13 @@
   },
   "slides": {
     "suite": {
-      "cases": 29,
-      "passed": 85,
-      "total": 85,
+      "cases": 30,
+      "passed": 86,
+      "total": 88,
       "engines": [
         "Chromium 160",
         "WebKit 27",
-        "Firefox 157"
+        "Firefox 162"
       ]
     },
     "pdf": {

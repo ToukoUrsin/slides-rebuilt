@@ -62,6 +62,9 @@ export class App {
 
   // ---------- saving ----------
   changed() {
+    // the cell writes since the last save go to localStorage at once, so a reload in the next moment cannot lose them
+    // (pagehide alone is not enough: WebKit can reload without firing it in time)
+    this.stash();
     if (!this.dirtySince) this.dirtySince = Date.now();
     if (this.save !== 'error') this.save = 'saving';
     if (this.saveTimer) clearTimeout(this.saveTimer);
