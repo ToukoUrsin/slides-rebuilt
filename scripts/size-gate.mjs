@@ -1,5 +1,5 @@
 // Fails when an app source file grows past the limits, and prints every file's size.
-// Limits: 300 lines and 16 KB per file under src/. CI runs this on every push.
+// Limits: 300 lines and 16 KB per file under src/. tests/e2e/full.sh runs it first.
 import { readdirSync, readFileSync, statSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 

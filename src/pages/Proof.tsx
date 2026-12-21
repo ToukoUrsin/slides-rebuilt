@@ -139,11 +139,11 @@ export default function Proof() {
 
         <h2>6 · The full run on this build</h2>
         {run ? <>
-          <p>Run of <code>tests/e2e/full.sh</code> on build <a href={REPO + '/commit/' + run.sha}>{run.sha.slice(0, 7)}</a>, {run.at.slice(0, 10)}. Every case with its result, time and note is in the files.</p>
+          <p>Run of <code>tests/e2e/full.sh</code> on commit <a href={REPO + '/commit/' + run.sha}>{run.sha.slice(0, 7)}</a>, {run.at.slice(0, 10)}; commits after it up to the live build change only the measured numbers and documents. Every case with its result, time and note is in the files.</p>
           <ul className="cases">
             {run.engines.map((e) => <li key={e.engine}><Chip s={e.passed === e.total ? 'pass' : 'fail'} /><span>Hostile edits with real key presses, {e.engine} {e.version}: {e.passed}/{e.total}</span><a href={e.file}>results</a></li>)}
             {run.linked && <li><Chip s={run.linked.wrong === 0 ? 'pass' : 'fail'} /><span>Linked chart, {run.linked.edits} edits typed into the Sheets UI: {run.linked.wrong} wrong of {k(run.linked.values)}</span><a href={run.linked.file}>results</a></li>}
-            {run.pdf && <li><Chip s="pass" /><span>Dossier PDF: {k(run.pdf.within1px)} of {k(run.pdf.words)} words within 1 px of the editor</span><a href={run.pdf.file}>results</a></li>}
+            {run.pdf && <li><Chip s={run.pdf.within1px / run.pdf.words >= 0.98 ? 'pass' : 'fail'} /><span>Dossier PDF: {k(run.pdf.within1px)} of {k(run.pdf.words)} words within 1 px of the editor</span><a href={run.pdf.file}>results</a></li>}
           </ul>
         </> : <p>The run report is not published on this deployment.</p>}
         <p>To run them yourself:</p>

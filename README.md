@@ -24,7 +24,7 @@ From [numbers.json](numbers.json) on this commit, measured by `tests/e2e/full.sh
 | Linked chart and table vs the raw CO2 file | 0 wrong of 1,854 values after 30 random edits typed into the Sheets UI |
 | PDF export (this dossier) vs the screen | 2,391 of 2,410 words within 1 px of where the editor draws them |
 | Incremental recalculation | 162 of 17,220 formulas in 7.30 ms (median) against 92.8 ms for all: 12.7× faster, 0 mismatches over 40 edits |
-| Unit and engine tests (Vitest) | 202 pass, 0 fail |
+| Vitest | 202 pass, 0 fail: 90 unit and engine tests, the 111 LibreOffice cases one by one, and their summary |
 
 Timings: 4 cores, Intel(R) Xeon(R) Processor @ 2.60GHz, Node v22.23.4.
 
@@ -81,6 +81,7 @@ Slides: no images, no tables you type into (linked tables only), no lists or lin
 
 - **Vire** (Junction 2026, Helsinki): 2nd overall and winner of the Beyond the Clinic challenge, team entry. Live: https://vire.fly.dev · code: https://github.com/ToukoUrsin/vire
 - Source: the Junction 2026 Closing Ceremony on Junction's YouTube channel, https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s (2nd place, 1:44:35).
+- **The Even-Parity Tell** (Junction Quantum Hack 2026): main prize and 1st in the QMill challenge, team hell0 from Aalto. Source: QMill's article names the team and interviews Touko Ursin, https://qmill.com/en/qmill-at-junction-quantum-hack-2026- · code: https://github.com/ToukoUrsin/even-parity-tell
 
 ## AI disclosure
 

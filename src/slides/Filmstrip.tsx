@@ -12,7 +12,7 @@ export function Filmstrip({ s }: { s: DeckStore }) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); mod ? s.moveSlide(s.cur, s.cur + 1) : s.go(s.cur + 1); }
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); mod ? s.moveSlide(s.cur, s.cur - 1) : s.go(s.cur - 1); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); s.delSlide(); }
-    else if (e.key === 'Enter') { e.preventDefault(); s.addSlide(); }
+    else if (e.key === 'Enter' && !mod) { e.preventDefault(); s.addSlide(); } // Ctrl+Enter presents (global keys)
     else return; // everything else (undo, redo, present...) goes on to the global keys
     e.stopPropagation();
   };
