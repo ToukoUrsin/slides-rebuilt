@@ -17,7 +17,7 @@ export function FormulaBar({ app }: { app: App }) {
         aria-label="Name box: type a cell or range to go there"
         value={box ?? label}
         spellCheck={false}
-        onFocus={(e) => { setBox(label); requestAnimationFrame(() => e.target.select()); }}
+        onFocus={(e) => { const el = e.target; setBox(label); requestAnimationFrame(() => { if (document.activeElement === el) el.select(); }); }}
         onChange={(e) => setBox(e.target.value)}
         onBlur={() => setBox(null)}
         onKeyDown={(e) => {

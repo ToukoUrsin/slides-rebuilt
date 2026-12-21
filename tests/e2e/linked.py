@@ -26,21 +26,17 @@ def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 
 async def set_cell(sp, ref, value):
-    # headless Chromium 160 sometimes leaves focus on <body> after the name box, and the typed name is lost;
-    # so check that the cell shows the name and type it again if not (counted in 'retypes' and 'focusFallbacks')
-    for attempt in range(4):
+    # go to the cell with the name box, then type the name into the formula bar and press Enter (both real UI paths;
+    # typing straight into the grid is covered by the hostile suite)
+    for attempt in range(3):
         nb = sp.locator('.namebox')
         await nb.click(); await nb.fill(ref); await nb.press('Enter')
-        try:
-            await sp.wait_for_function("document.activeElement && document.activeElement.classList.contains('body')", timeout=600)
-        except Exception:
-            FALLBACKS[0] += 1
-            await sp.locator('.body[role=grid]').focus()
-        await sp.wait_for_timeout(80)
-        await sp.keyboard.type(value); await sp.keyboard.press('Enter')
+        await sp.wait_for_timeout(120)
+        bar = sp.locator('.barinput input').first
+        await bar.click(); await bar.fill(value); await bar.press('Enter')
         await sp.wait_for_timeout(150)
-        shown = await sp.evaluate("v => [...document.querySelectorAll('.body[role=grid] *')].some(e => e.children.length === 0 && e.textContent === v)", value)
-        if shown: return
+        await nb.click(); await nb.fill(ref); await nb.press('Enter'); await sp.wait_for_timeout(100)
+        if await bar.input_value() == value: return
         RETRIES[0] += 1
     raise AssertionError('could not type %s into %s' % (value, ref))
 
