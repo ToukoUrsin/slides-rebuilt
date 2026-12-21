@@ -1,0 +1,15 @@
+/* /proof */
+.proof-stats b { font-variant-numeric: tabular-nums; }
+.replay { width: 100%; aspect-ratio: 16 / 9; max-height: 520px; border: 1px solid var(--line); border-radius: 10px; background: #f6f8fa; display: block; margin: 12px 0; }
+.cases { list-style: none; padding: 0; margin: 8px 0; }
+.cases li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid #eef0f2; font-size: 14.5px; }
+.cases em { flex-basis: 100%; font-style: normal; font-size: 13px; color: var(--muted); padding-left: 74px; }
+.chip { display: inline-block; min-width: 64px; text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 4px; background: #eef0f2; color: #59636e; }
+.chip.running { background: #fff7d6; color: #7a5b00; }
+.chip.pass { background: #dcfce7; color: #14532d; }
+.chip.fail { background: #fde2e1; color: #8a1c13; }
+.chip.skip { background: #eef0f2; color: #59636e; }
+.fail-line { font: 12.5px var(--mono); color: #8a1c13; margin: 4px 0; }
+.mono td { font: 12px var(--mono); }
+details summary { cursor: pointer; font-size: 14px; margin: 8px 0; }
+@media (max-width: 700px) { .proof-stats { grid-template-columns: 1fr 1fr; } .cases em { padding-left: 0; } }

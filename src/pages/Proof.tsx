@@ -1,0 +1,121 @@
+// /proof: every headline number rerun in the visitor's browser, on the code that is live now.
+import { useEffect, useRef, useState } from 'react';
+import { PageHeader } from './PageHeader';
+import { CASES, SKIP } from '../proof/replay';
+import { check, Case, Want, OracleResult } from '../proof/oracle';
+import { runLinked, LinkedResult } from '../proof/linkedCheck';
+import { runBench, median, BenchResult } from '../proof/bench';
+import type { Co2Data } from '../data/seed';
+import './page.css';
+import './proof.css';
+
+const REPO = 'https://github.com/ToukoUrsin/slides-rebuilt';
+type Status = 'idle' | 'running' | 'pass' | 'fail' | 'skip';
+type Row = { status: Status; note: string };
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const k = (n: number) => n.toLocaleString('en-US');
+
+function Chip({ s }: { s: Status }) {
+  const label = { idle: 'not run', running: 'running', pass: 'pass', fail: 'fail', skip: 'skipped' }[s];
+  return <span className={'chip ' + s}>{label}</span>;
+}
+
+export default function Proof() {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [build, setBuild] = useState<{ sha: string; date: string } | null>(null);
+  const [rows, setRows] = useState<Row[]>(CASES.map(() => ({ status: 'idle', note: '' })));
+  const [oracle, setOracle] = useState<OracleResult[] | null>(null);
+  const [linked, setLinked] = useState<LinkedResult | null>(null);
+  const [bench, setBench] = useState<BenchResult | null>(null);
+  const [busy, setBusy] = useState('');
+  useEffect(() => { fetch('/build.json').then((r) => (r.ok ? r.json() : null)).then(setBuild, () => {}); }, []);
+
+  const replay = async () => {
+    const f = frame.current!;
+    f.src = '/?scratch=1';
+    await new Promise((r) => f.addEventListener('load', r, { once: true }));
+    const w = f.contentWindow as Window & typeof globalThis & { __slides: { mode: string } };
+    for (let t = 0; t < 100 && w.__slides?.mode !== 'ready'; t++) await wait(50);
+    const errors: string[] = [];
+    w.addEventListener('error', (e) => errors.push(e.message));
+    const orig = w.console.error; w.console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); orig.apply(w.console, a); };
+    for (let i = 0; i < CASES.length; i++) {
+      setRows((r) => r.map((x, j) => (j === i ? { status: 'running', note: '' } : x)));
+      let why: string | null;
+      try { why = await CASES[i].run(w as never); } catch (e) { why = (e as Error).message; }
+      if (!why && errors.length) why = 'console error: ' + errors.splice(0).join('; ');
+      const status: Status = why === null ? 'pass' : why.startsWith(SKIP) ? 'skip' : 'fail';
+      setRows((r) => r.map((x, j) => (j === i ? { status, note: why ? why.replace(SKIP, '') : '' } : x)));
+      await wait(250);
+    }
+  };
+  const runOracle = async () => {
+    const [cases, want] = await Promise.all([fetch('/proof/cases.json').then((r) => r.json()), fetch('/proof/expected.json').then((r) => r.json())]) as [Case[], Record<string, Want[]>];
+    const out: OracleResult[] = [];
+    for (const c of cases) { out.push(check(c, want[c.id])); if (out.length % 20 === 0) { setBusy('Formula case ' + out.length + ' of ' + cases.length + '…'); await wait(0); } }
+    setOracle(out);
+  };
+  const runLink = async () => {
+    const data = (await fetch('/data/co2.json').then((r) => r.json())) as Co2Data;
+    setLinked(await runLinked(data, 30, (Date.now() & 0xffff) + 1, (i) => setBusy('Linked edit ' + (i + 1) + ' of 30…')));
+  };
+  const all = async () => {
+    setBusy('Replaying edits in the editor…'); await replay();
+    setBusy('Formula cases…'); await runOracle();
+    setBusy('Linked chart…'); await runLink();
+    setBench(await runBench(30, setBusy));
+    setBusy('');
+  };
+
+  const passed = rows.filter((r) => r.status === 'pass').length, ran = rows.filter((r) => r.status === 'pass' || r.status === 'fail').length;
+  const om = oracle ? oracle.filter((r) => r.ok).length : 0;
+  const speed = bench ? median(bench.full) / median(bench.inc) : 0;
+  return (
+    <div className="page">
+      <PageHeader active="proof" />
+      <main className="doc">
+        <p className="kicker">Check it yourself · runs in this tab</p>
+        <h1>Every number, rerun on your machine</h1>
+        <p className="lede">The checks below run here, on the code that is live now{build ? <> (build <a href={REPO + '/commit/' + build.sha}>{build.sha.slice(0, 7)}</a>)</> : null}. Nothing is sent anywhere and nothing is saved. One button runs them all; each check shows what it compared and every failure it finds.</p>
+        <div className="bench-run">
+          <button type="button" onClick={all} disabled={!!busy}>{busy ? 'Running…' : 'Run all checks'}</button>
+          <span className="muted" role="status">{busy}</span>
+        </div>
+        <div className="stats proof-stats">
+          <div><b>{ran ? passed + '/' + ran : '–'}</b><span>hostile edits pass in the real editor</span></div>
+          <div><b>{oracle ? om + '/' + oracle.length : '–'}</b><span>formula cases match LibreOffice Calc</span></div>
+          <div><b>{linked ? k(linked.wrong.length) + ' wrong' : '–'}</b><span>{linked ? 'of ' + k(linked.values) + ' linked values' : 'linked chart and table values'}</span></div>
+          <div><b>{bench ? speed.toFixed(1) + '×' : '–'}</b><span>faster recalculation{bench ? ', ' + bench.mismatches + ' mismatches' : ''}</span></div>
+        </div>
+
+        <h2>1 · Hostile edits in the real editor</h2>
+        <p>The frame is this site's own Slides editor in scratch mode. Each case sends it the events your browser sends after a key press, an IME or a paste, then reads the document model. Watch it run.</p>
+        <iframe ref={frame} className="replay" title="The Slides editor, driven by the checks" src="about:blank" />
+        <ul className="cases">
+          {CASES.map((c, i) => <li key={c.id}><Chip s={rows[i].status} /><span>{c.title}</span>{rows[i].note && <em>{rows[i].note}</em>}</li>)}
+        </ul>
+        <p className="fine">The full suite, 29 cases with real key presses in Chromium, WebKit and Firefox, runs in Playwright: <a href={REPO + '/blob/main/tests/e2e/hostile.py'}>tests/e2e/hostile.py</a>.</p>
+
+        <h2>2 · 111 formula cases against LibreOffice Calc</h2>
+        <p>A separate set of small spreadsheets was written and solved in LibreOffice Calc before the formula engine first ran (<a href={REPO + '/blob/main/public/proof/cases.json'}>cases</a>, <a href={REPO + '/blob/main/public/proof/expected.json'}>LibreOffice's answers</a>). Here each one is built in a fresh workbook in your browser and compared with LibreOffice's value.</p>
+        {oracle && <p><b>{om} of {oracle.length} match.</b>{om < oracle.length && ' Failures:'}</p>}
+        {oracle && oracle.filter((r) => !r.ok).map((r) => <p key={r.id} className="fail-line">{r.id}: got {JSON.stringify(r.got)}, LibreOffice {JSON.stringify(r.want)}</p>)}
+        {oracle && <details><summary>All {oracle.length} cases</summary><table className="t mono"><tbody>{oracle.map((r) => <tr key={r.id}><td>{r.ok ? 'pass' : 'FAIL'}</td><td>{r.id}</td><td>{r.note}</td></tr>)}</tbody></table></details>}
+
+        <h2>3 · The linked chart and table against the raw data</h2>
+        <p>Thirty random pairs of countries go into <code>Compare!B2</code> and <code>C2</code>, every tenth one a name that is not in the data. Each time, the chart and the table are read the way slide 9 reads them and every value is compared with CO2 × 1,000,000 ÷ population, computed straight from <a href="/data/co2.json">co2.json</a> (Our World in Data), not through the formula engine.</p>
+        {linked && <p><b>{k(linked.wrong.length)} wrong of {k(linked.values)} values</b> after {linked.edits} edits, in {Math.round(linked.ms)} ms.</p>}
+        {linked && linked.wrong.slice(0, 20).map((w) => <p key={w} className="fail-line">{w}</p>)}
+
+        <h2>4 · Incremental recalculation</h2>
+        <p>The sample workbook's formulas over 5,668 rows of CO2 data; 30 random edits, each timed twice: the engine's incremental pass and a full recomputation. The values of both are compared after every edit. <a href="/bench">The benchmark page</a> shows every edit.</p>
+        {bench && <p><b>{speed.toFixed(1)}× faster</b> in this browser: {median(bench.inc).toFixed(2)} ms against {median(bench.full).toFixed(0)} ms (medians), {median(bench.cells)} cells instead of {k(bench.fullCells)}; {bench.mismatches} mismatches.</p>}
+
+        <h2>5 · What a web page cannot run</h2>
+        <p>Real key presses in three browser engines and the word-by-word PDF check need a test browser. To run them yourself:</p>
+        <pre className="tree">{'npm ci && npx vite build --outDir webout\npython3 tests/e2e/hostile.py webout chromium   # also webkit, firefox\npython3 tests/e2e/pdf.py webout dossier.pdf out.json\nnpm test'}</pre>
+        <footer className="doc-foot">Clone Hackathon build by Touko Ursin · not affiliated with Google</footer>
+      </main>
+    </div>
+  );
+}

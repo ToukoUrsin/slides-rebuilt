@@ -4,4 +4,4 @@ export { Toolbar } from './SheetToolbar';
 export { FormulaBar, SheetTabs, StatusBar, SaveBadge } from './SheetBars';
 export { MainMenu, Dialogs, ContextMenu } from './SheetMenus';
 
-export const REPO_URL = 'https://github.com/ToukoUrsin/sheets-rebuilt';
+export const REPO_URL = 'https://github.com/ToukoUrsin/slides-rebuilt';

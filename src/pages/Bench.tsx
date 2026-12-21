@@ -1,50 +1,16 @@
 // Runs the incremental-vs-full comparison in the visitor's own browser, on the real sample workbook.
 import { useState } from 'react';
 import N from '../../numbers.json';
-import { buildSeed } from '../data/seed';
+import { runBench, median, BenchResult } from '../proof/bench';
 import { PageHeader } from './PageHeader';
 import './page.css';
 
-type Result = { inc: number[]; full: number[]; cells: number[]; fullCells: number; mismatches: number; openMs: number };
-
-const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const f = (x: number) => (x < 10 ? x.toFixed(2) : x.toFixed(0));
 
 export default function Bench() {
-  const [res, setRes] = useState<Result | null>(null);
+  const [res, setRes] = useState<BenchResult | null>(null);
   const [busy, setBusy] = useState('');
-  const run = async () => {
-    setBusy('Loading the workbook…');
-    await new Promise((r) => setTimeout(r, 30));
-    const t0 = performance.now();
-    const doc = await buildSeed();
-    const openMs = performance.now() - t0;
-    const wb = doc.wb, sheet = wb.sheets[0].id;
-    let seed = (Date.now() & 0xffff) + 1;
-    const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    const rows = wb.extent(sheet).rows;
-    const out: Result = { inc: [], full: [], cells: [], fullCells: 0, mismatches: 0, openMs };
-    const snap = () => { const v: unknown[] = []; for (const s of wb.sheets) for (const c of s.cells.values()) if (c.ast) v.push(typeof c.value === 'object' && c.value ? (c.value as { code: string }).code : c.value); return v; };
-    for (let i = 0; i < 33; i++) {
-      setBusy(i < 3 ? 'Warm-up ' + (i + 1) + ' of 3…' : 'Edit ' + (i - 2) + ' of 30…');
-      await new Promise((r) => setTimeout(r, 0));
-      const row = 1 + Math.floor(rand() * rows);
-      const old = wb.get(sheet, row, 4)!.raw as number;
-      const a = performance.now();
-      const st = wb.set([{ sheet, row, col: 4, raw: Math.round(old * (0.8 + 0.4 * rand()) * 1000) / 1000 }]);
-      const incMs = performance.now() - a;
-      const after = snap();
-      const b = performance.now();
-      const fs = wb.recalcEverything();
-      const fullMs = performance.now() - b;
-      const again = snap();
-      if (i < 3) continue; // warm-up
-      out.inc.push(incMs); out.full.push(fullMs); out.cells.push(st.recomputed); out.fullCells = fs.recomputed;
-      if (after.length !== again.length || after.some((x, j) => x !== again[j])) out.mismatches++;
-    }
-    setRes(out);
-    setBusy('');
-  };
+  const run = async () => { setRes(await runBench(30, setBusy)); };
   const mi = res ? median(res.inc) : 0, mf = res ? median(res.full) : 0;
   const max = res ? Math.max(...res.full, ...res.inc) : 1;
   return (
@@ -82,7 +48,7 @@ export default function Bench() {
           <tr><td>Mismatches</td><td>{N.mismatches}</td></tr>
         </tbody></table>
         <h2>How it works</h2>
-        <p>Every formula registers the cells and ranges it reads. An edit walks from the changed cell to everything that reads it (ranges are found through a per-column index), orders that set so each cell is computed after its inputs (Kahn's algorithm), and marks loops with Tarjan's algorithm. SUMIF, COUNTIF and AVERAGEIF with a plain criterion share one hash index per range in each pass, so 26 yearly totals cost one scan, not 26. The full recomputation uses the same evaluator on every formula, which is what a spreadsheet without a dependency graph would have to do. <a href="https://github.com/ToukoUrsin/sheets-rebuilt/blob/main/src/engine/workbook.ts">Read the code</a>.</p>
+        <p>Every formula registers the cells and ranges it reads. An edit walks from the changed cell to everything that reads it (ranges are found through a per-column index), orders that set so each cell is computed after its inputs (Kahn's algorithm), and marks loops with Tarjan's algorithm. SUMIF, COUNTIF and AVERAGEIF with a plain criterion share one hash index per range in each pass, so 26 yearly totals cost one scan, not 26. The full recomputation uses the same evaluator on every formula, which is what a spreadsheet without a dependency graph would have to do. <a href="https://github.com/ToukoUrsin/slides-rebuilt/blob/main/src/engine/recalc.ts">Read the code</a>.</p>
         <footer className="doc-foot">Clone Hackathon build by Touko Ursin · not affiliated with Google</footer>
       </main>
     </div>

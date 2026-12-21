@@ -6,10 +6,12 @@ import './styles.css';
 // /d/<id>      your copy, saved in this browser
 // /sheets      Sheets, rebuilt
 // /bench       the recalculation benchmark, run in your browser
+// /proof       every headline number rerun in your browser
 const path = location.pathname.replace(/\/+$/, '') || '/';
 const Page =
   path === '/sheets' ? lazy(() => import('./ui/SheetApp').then((m) => ({ default: m.SheetApp })))
   : path === '/bench' ? lazy(() => import('./pages/Bench'))
+  : path === '/proof' ? lazy(() => import('./pages/Proof'))
   : lazy(() => import('./slides/SlidesApp').then((m) => ({ default: m.SlidesApp })));
 if (path === '/dossier') history.replaceState(null, '', '/' + location.hash);
 

@@ -55,6 +55,7 @@ export function newDeck(st: DeckStore) {
 }
 
 export async function flush(st: DeckStore) {
+  if (st.scratch) { st.dirty = false; return; }
   if (st.timer) { clearTimeout(st.timer); st.timer = null; }
   if (!st.dirty || st.isOriginal || st.otherTab) return;
   st.dirty = false; st.save = 'saving'; st.emit();

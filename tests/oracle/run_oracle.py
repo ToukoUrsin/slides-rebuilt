@@ -1,10 +1,10 @@
-"""Computes expected values for tests/oracle/cases.json with LibreOffice Calc (independent oracle).
-Usage: python3 tests/oracle/run_oracle.py  -> writes tests/oracle/expected.json
+"""Computes expected values for public/proof/cases.json with LibreOffice Calc (independent oracle).
+Usage: python3 tests/oracle/run_oracle.py  -> writes public/proof/expected.json
 Needs: soffice (LibreOffice) and openpyxl."""
 import csv, glob, json, os, re, shutil, subprocess, sys, tempfile
 from openpyxl import Workbook
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'proof')  # the /proof page fetches these files
 cases = json.load(open(os.path.join(HERE, 'cases.json')))
 tmp = tempfile.mkdtemp(prefix='oracle-')
 out = os.path.join(tmp, 'out'); os.makedirs(out)

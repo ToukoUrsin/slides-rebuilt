@@ -1,4 +1,5 @@
 // Linked charts and tables: read the sheet, mark stale objects, Update with undo.
+import type { Live } from './store';
 import { El, clone, shape } from './model';
 import { sheetsDoc, seedDoc, readChart, readTable, sameChart, sameTable } from './linked';
 import type { ChartSnap, TableSnap, Link } from './model';

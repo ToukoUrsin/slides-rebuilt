@@ -38,6 +38,8 @@ export class DeckStore {
   dialog: 'shortcuts' | 'link' | 'open' | null = null;
   decks: DeckRecord[] = [];
   version = 0;
+  /** /?scratch: the /proof page drives this copy of the editor; nothing is saved to IndexedDB */
+  scratch = typeof location !== 'undefined' && new URLSearchParams(location.search).has('scratch');
   listeners = new Set<() => void>();
   timer: ReturnType<typeof setTimeout> | null = null;
   dirty = false;

@@ -1,7 +1,7 @@
 {
-  "name": "sheets-rebuilt",
+  "name": "slides-rebuilt",
   "version": "1.0.0",
-  "description": "A clean-room spreadsheet: formula engine, dependency graph, incremental recalculation, virtualised grid.",
+  "description": "Slides, rebuilt: a clean-room presentation editor linked to a clean-room spreadsheet with its own formula engine.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

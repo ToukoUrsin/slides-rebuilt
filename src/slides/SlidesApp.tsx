@@ -181,7 +181,7 @@ export function SlidesApp() {
     ]],
     ['Help', [
       { label: 'Keyboard shortcuts', keys: MOD + '/', run: () => { s.dialog = 'shortcuts'; s.emit(); } },
-      { label: 'Source code on GitHub', run: () => window.open('https://github.com/ToukoUrsin/sheets-rebuilt', '_blank', 'noopener') },
+      { label: 'Source code on GitHub', run: () => window.open('https://github.com/ToukoUrsin/slides-rebuilt', '_blank', 'noopener') },
     ]],
   ];
 
