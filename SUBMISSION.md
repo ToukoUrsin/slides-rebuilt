@@ -31,7 +31,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 2. **Vire** (live app): https://vire.fly.dev  
    What does this prove? Junction 2026, Helsinki: 2nd overall and winner of the Beyond the Clinic challenge (team entry). Source: Junction's closing ceremony video, youtube.com/watch?v=nYNQgYVjsHo at 1:44:35. Code: github.com/ToukoUrsin/vire
 3. **The Even-Parity Tell** (repo): https://github.com/ToukoUrsin/even-parity-tell  
-   What does this prove? Junction Quantum Hack 2026: main prize and 1st in the QMill challenge, team hell0 (Aalto). Source: QMill's article names the team and interviews me: qmill.com/en/qmill-at-junction-quantum-hack-2026-
+   What does this prove? Junction Quantum Hack 2026: main prize, team hell0 (Aalto). Source: QMill's article names the team and interviews me: qmill.com/en/qmill-at-junction-quantum-hack-2026-
 
 ### Visual system, design tokens & responsive plan (desktop → 390px)
 
@@ -80,9 +80,9 @@ Edge cases handled (each one tested):
 Verification, all in the repository:
 0. Rerun the checks yourself: https://hk-clone-hackathon-hax-ba.fly.dev/proof replays 9 hostile edits in the real editor, the 111 LibreOffice cases, the linked chart and the benchmark in your browser, and publishes the last full run case by case.
 1. Hostile-edit suite: 30 cases with real key presses in Playwright, 88/88 runs pass in Chromium 160, WebKit 27, Firefox 162 (the real-IME case runs in Chromium only). Any page or console error fails a case.
-2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,418 of 2,440 within 1 px.
+2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,401 of 2,423 within 1 px.
 3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
-4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 16.7× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
+4. Formula engine: 111/111 held-out cases match LibreOffice; incremental recalculation 13.7× faster than a full pass with 0 mismatches. 202 unit and engine tests pass.
 
 Finale plan: the same method on the revealed product: core behaviours written down in the first hours, one renderer, a hostile-input suite written before the features, every bug turned into a test, live deploy from hour 6.
 
