@@ -1,11 +1,11 @@
-# Tiny static server for the built app (webout/ or dist/): unknown paths without a dot get index.html.
+# Tiny static server for the built app (webout/ or dist/): unknown paths and folders without a dot get index.html.
 import http.server, os, sys, functools
 root = sys.argv[1]; port = int(sys.argv[2])
 class H(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
         p = self.path.split('?')[0].split('#')[0]
         fp = os.path.join(root, p.lstrip('/'))
-        if not os.path.exists(fp) and '.' not in os.path.basename(p):
+        if (not os.path.exists(fp) or os.path.isdir(fp)) and '.' not in os.path.basename(p.rstrip('/')):
             self.path = '/index.html'
         return super().send_head()
     def log_message(self, *a): pass

@@ -1,7 +1,11 @@
-"""Opens /proof on a URL, presses Run all checks, reports every result. python3 proofpage.py URL [shotdir]"""
-import sys, asyncio, json
+"""Opens /proof on a URL (or a built app folder), presses Run all checks, reports every result.
+    python3 proofpage.py URL_OR_DIR [shotdir]"""
+import sys, asyncio, json, os, subprocess, time
 from playwright.async_api import async_playwright
 URL = sys.argv[1].rstrip('/'); SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+SRV = None
+if not URL.startswith('http'):
+    SRV = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(__file__), 'spa.py'), URL, '8765']); time.sleep(0.8); URL = 'http://127.0.0.1:8765'
 async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch()
@@ -21,4 +25,7 @@ async def main():
             if SHOTS: await pg.screenshot(path=f'{SHOTS}/proof-{w}.png', full_page=True)
             await ctx.close()
         await br.close()
-asyncio.run(main())
+try:
+    asyncio.run(main())
+finally:
+    if SRV: SRV.kill()

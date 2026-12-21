@@ -57,8 +57,11 @@ export function makePointer(st: StageState) {
         const place = () => {
           const tx = txOf(id); if (!tx || !s.editing) return false;
           const pos = hit(tx, ev.clientX, ev.clientY, total());
-          const q = pos === null ? total() : snapChar(s.flat().s, pos);
-          s.caret(q, q); return true;
+          const str = s.flat().s, q = pos === null ? total() : snapChar(str, pos);
+          // a double-click on a word selects it, as in the reference; elsewhere the caret goes where the pointer is
+          const [wa, wb] = pos === null ? [q, q] : wordAt(str, q);
+          if (wb > wa && /\p{L}|\p{N}/u.test(str.slice(wa, wb))) s.caret(wa, wb); else s.caret(q, q);
+          return true;
         };
         if (!place()) requestAnimationFrame(() => { if (s.editing && s.editing.a === 0 && s.editing.f === 0) place(); });
         drag.current = null;

@@ -439,6 +439,21 @@ async def click_places_caret_and_drag_selects(pg, base):
     assert abs(e['f'] - e['a']) >= 15, e
 
 @case
+async def double_click_selects_word(pg, base):
+    await fresh(pg, base); await edit_box(pg, 1)
+    await pg.keyboard.type('alpha beta gamma')
+    await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape')
+    await pg.wait_for_timeout(150)
+    r = await pg.evaluate("""() => { const p = document.querySelectorAll('.stage .slide .el.text')[1]; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        let n; while ((n = w.nextNode())) { const i = n.data.indexOf('beta'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i + 1); r.setEnd(n, i + 2); const b = r.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; } } return null; }""")
+    assert r, 'word not drawn'
+    await pg.mouse.dblclick(r['x'], r['y'])
+    await pg.wait_for_function('!!window.__slides.editing')
+    await pg.wait_for_timeout(100)
+    sel = await pg.evaluate("(() => { const s = window.__slides, e = s.editing; const t = s.flat().s; return t.slice(Math.min(e.a, e.f), Math.max(e.a, e.f)); })()")
+    assert sel == 'beta', repr(sel)
+
+@case
 async def persists_after_reload(pg, base):
     await fresh(pg, base); await edit_box(pg)
     await pg.keyboard.type('saved?')
