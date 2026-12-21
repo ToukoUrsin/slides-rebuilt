@@ -1,0 +1,103 @@
+name: ci
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  structure:
+    name: File sizes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/size-gate.mjs
+
+  unit:
+    name: Types, unit tests, LibreOffice oracle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p .
+      - run: mkdir -p tests/out && npx vitest run --reporter=default --reporter=json --outputFile.json=tests/out/vitest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unit
+          path: |
+            tests/out/vitest.json
+            tests/oracle/out/results.json
+
+  hostile:
+    name: Hostile-edit suite (${{ matrix.engine }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci --no-audit --no-fund && npx vite build --outDir webout
+      - run: pip install playwright && python -m playwright install --with-deps ${{ matrix.engine }}
+      - run: mkdir -p tests/out && python tests/e2e/hostile.py webout ${{ matrix.engine }} tests/out/hostile-${{ matrix.engine }}.json > /dev/null
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostile-${{ matrix.engine }}
+          path: tests/out/hostile-${{ matrix.engine }}.json
+
+  linked-pdf:
+    name: Linked chart and PDF fidelity (Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get install -y poppler-utils > /dev/null
+      - run: npm ci --no-audit --no-fund && npx vite build --outDir webout
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: mkdir -p tests/out && python tests/e2e/linked.py webout 30 tests/out/linked.json > /dev/null
+      - run: python tests/e2e/pdf.py webout dossier.pdf tests/out/pdf.json > /dev/null
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linked-pdf
+          path: |
+            tests/out/linked.json
+            tests/out/pdf.json
+            dossier.pdf
+
+  numbers:
+    name: numbers.json from this run
+    needs: [unit, hostile, linked-pdf]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - run: |
+          mkdir -p tests/out tests/oracle/out
+          cp artifacts/unit/tests/out/vitest.json tests/out/
+          cp artifacts/unit/tests/oracle/out/results.json tests/oracle/out/
+          cp artifacts/hostile-*/hostile-*.json tests/out/
+          cp artifacts/linked-pdf/tests/out/*.json tests/out/
+          cp artifacts/linked-pdf/dossier.pdf dossier.pdf
+      - run: BENCH=1 npx vitest run tests/bench.test.ts > /dev/null
+      - run: node scripts/summary.mjs >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: numbers
+          path: |
+            numbers.json
+            dossier.pdf
