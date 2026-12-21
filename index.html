@@ -7,7 +7,7 @@
     <meta name="description" content="A slide editor and a spreadsheet written from scratch for the Clone Hackathon. The Round 1 dossier is a deck made in the slide editor; its chart is linked to the spreadsheet, which shares one formula engine." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      /* static shell: visible before any script runs */
+      /* static shell, drawn before the app loads; the one-line script below picks the deck, sheet or page shape */
       html,body{margin:0;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f2328;background:#fff}
       #shell{position:fixed;inset:0;display:flex;flex-direction:column}
       #shell .s-top{height:56px;display:flex;align-items:center;gap:12px;padding:0 14px}
@@ -16,8 +16,15 @@
       #shell .s-tool{height:40px;margin:0 10px;border-radius:20px;background:#eef2f6}
       #shell .s-fbar{height:30px;border-bottom:1px solid #e1e4e8;margin-top:6px}
       #shell .s-grid{flex:1;background:#f3f4f6}
+      #shell .s-deck{display:none;flex:1;background:#f1f3f4;gap:16px;padding:16px}
+      #shell .s-film{width:140px;background:#fff;border-radius:6px;opacity:.6}
+      #shell .s-slide{flex:1;align-self:center;aspect-ratio:16/9;max-height:80%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+      .r-deck #shell .s-logo{background:#c2410c} .r-deck #shell .s-fbar,.r-deck #shell .s-grid{display:none} .r-deck #shell .s-deck{display:flex}
+      .r-page #shell .s-tool,.r-page #shell .s-fbar,.r-page #shell .s-grid{display:none}
+      @media (max-width:700px){#shell .s-film{display:none}}
       #shell .s-msg{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.15);font-size:14px}
     </style>
+    <script>document.documentElement.className=/^\/sheets/.test(location.pathname)?'r-sheet':/^\/(proof|bench)/.test(location.pathname)?'r-page':'r-deck'</script>
   </head>
   <body>
     <div id="shell" aria-hidden="true">
@@ -25,6 +32,7 @@
       <div class="s-tool"></div>
       <div class="s-fbar"></div>
       <div class="s-grid"></div>
+      <div class="s-deck"><div class="s-film"></div><div class="s-slide"></div></div>
       <div class="s-msg">Opening…</div>
     </div>
     <noscript>This app needs JavaScript. The source code is at https://github.com/ToukoUrsin/slides-rebuilt.</noscript>

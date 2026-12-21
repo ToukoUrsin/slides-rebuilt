@@ -30,8 +30,6 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
    What does this prove? An editor built from scratch, no contentEditable. Open /proof and press Run all checks: hostile edits replayed in the real editor, 111/111 formula cases vs LibreOffice, 0 wrong of 1,854 linked values, the recalculation speed-up, in your browser.
 2. **Vire** (live app): https://vire.fly.dev  
    What does this prove? Junction 2026, Helsinki: 2nd overall and winner of the Beyond the Clinic challenge (team entry). Source: Junction's closing ceremony video, youtube.com/watch?v=nYNQgYVjsHo at 1:44:35. Code: github.com/ToukoUrsin/vire
-3. **Dry Run** (live app): https://dryrun-junction-2026.fly.dev  
-   What does this prove? Junction 2026: winner, Best Use of Tiger Data (team entry; closing ceremony at 1:38:52). A robot brick-sorting station in simulation, every run recorded and shown live. Code: github.com/ToukoUrsin/dry-run
 
 ### Visual system, design tokens & responsive plan (desktop → 390px)
 

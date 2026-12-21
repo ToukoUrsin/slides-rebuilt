@@ -86,7 +86,7 @@ export function Toolbar({ s }: { s: DeckStore }) {
       {T({ t: 'Align right', icon: <AlignRight size={17} />, run: () => s.set({ align: 'right' }, 'Align'), off: !textish, pressed: one?.align === 'right' })}
       {stale > 0 && <button type="button" className="stale-btn" onMouseDown={keep} onClick={() => s.updateLinked()}><RefreshCw size={15} /> Update {stale} linked {stale === 1 ? 'object' : 'objects'}</button>}
       <span className="tgrow" />
-      {T({ t: 'Explode the slide into layers (X)', icon: <Layers size={17} />, run: () => { s.stopEdit(); s.explode = true; s.emit(); } })}
+      {T({ t: 'Explode the slide into layers (Shift+X)', icon: <Layers size={17} />, run: () => { s.stopEdit(); s.explode = true; s.emit(); } })}
     </div>
   );
 }

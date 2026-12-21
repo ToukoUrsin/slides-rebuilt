@@ -4,6 +4,7 @@ import type { Deck, Slide, El } from './model';
 import { S } from './dossierKit';
 import { partA } from './dossierA';
 import { partB } from './dossierB';
+import { partC } from './dossierC';
 export { LIVE, REPO } from './dossierKit';
 
 export function dossierDeck(): Deck {
@@ -12,5 +13,6 @@ export function dossierDeck(): Deck {
   const add = (els: El[], bg?: string) => { slides.push(S(els, ++i, bg)); };
   partA(add);
   partB(add);
+  partC(add);
   return { v: 1, title: 'Slides, rebuilt: Round 1 dossier', slides };
 }

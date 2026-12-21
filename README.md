@@ -20,7 +20,7 @@ From [numbers.json](numbers.json) on this commit, measured by `tests/e2e/full.sh
 | Check | Result |
 |---|---|
 | Hostile-edit suite, real key presses (Playwright) | 88/88 runs pass: 30 cases in Chromium 160, WebKit 27, Firefox 162 (the real-IME case runs in Chromium only) |
-| Formula engine vs LibreOffice Calc | 111/111 held-out cases match |
+| Formula engine vs LibreOffice Calc | 111/111 held-out cases match (the cases, commit b5ce7c9, and LibreOffice's answers, d5d2871, were committed before the engine, ed414fd) |
 | Linked chart and table vs the raw CO2 file | 0 wrong of 1,854 values after 30 random edits typed into the Sheets UI |
 | PDF export (this dossier) vs the screen | 2,153 of 2,229 words within 1 px of where the editor draws them |
 | Incremental recalculation | 162 of 17,220 formulas in 6.88 ms (median) against 114.1 ms for all: 16.6× faster, 0 mismatches over 40 edits |
@@ -80,8 +80,7 @@ Slides: no images, no tables you type into (linked tables only), no lists or lin
 ## Earlier work
 
 - **Vire** (Junction 2026, Helsinki): 2nd overall and winner of the Beyond the Clinic challenge, team entry. Live: https://vire.fly.dev · code: https://github.com/ToukoUrsin/vire
-- **Dry Run** (Junction 2026): winner, Best Use of Tiger Data, team entry. Live: https://dryrun-junction-2026.fly.dev · code: https://github.com/ToukoUrsin/dry-run
-- Source for both: the Junction 2026 Closing Ceremony on Junction's YouTube channel, https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s (Vire, 1:44:35) and &t=5932s (Dry Run, 1:38:52).
+- Source: the Junction 2026 Closing Ceremony on Junction's YouTube channel, https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s (2nd place, 1:44:35).
 
 ## AI disclosure
 

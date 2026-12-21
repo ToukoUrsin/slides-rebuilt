@@ -69,7 +69,7 @@ export function Explode({ s }: { s: DeckStore }) {
   const k = Math.min((innerWidth * 0.55) / W, (innerHeight * 0.55) / H);
   return (
     <div className="explode" role="dialog" aria-label="Slide layers" onMouseMove={(e) => setTilt({ x: (e.clientX / innerWidth - 0.5) * 16, y: (e.clientY / innerHeight - 0.5) * 10 })} onClick={() => { s.explode = false; s.emit(); }}>
-      <div className="ex-head"><b>Slide {s.cur + 1}, layer by layer</b><span>The same renderer draws every layer. X or Esc to close.</span><span className="ex-clone">Clone Hackathon build · not affiliated with Google</span></div>
+      <div className="ex-head"><b>Slide {s.cur + 1}, layer by layer</b><span>The same renderer draws every layer. Shift+X or Esc to close.</span><span className="ex-clone">Clone Hackathon build · not affiliated with Google</span></div>
       <div className="ex-scene">
         <div className="ex-rig" style={{ width: W, height: H, transform: 'translate(-50%, -50%) scale(' + k + ')' + (open ? ' rotateX(' + (55 - tilt.y) + 'deg) rotateZ(' + (-32 + tilt.x) + 'deg) translateZ(-180px)' : '') }}>
           {[...layers, { name: 'Editor overlay', note: 'selection, handles, smart guides', slide: null }].map((L, i) => (
