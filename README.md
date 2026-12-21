@@ -22,8 +22,8 @@ From [numbers.json](numbers.json) on this commit, measured by `tests/e2e/full.sh
 | Hostile-edit suite, real key presses (Playwright) | 88/88 runs pass: 30 cases in Chromium 160, WebKit 27, Firefox 162 (the real-IME case runs in Chromium only) |
 | Formula engine vs LibreOffice Calc | 111/111 held-out cases match (the cases, commit b5ce7c9, and LibreOffice's answers, d5d2871, were committed before the engine, ed414fd) |
 | Linked chart and table vs the raw CO2 file | 0 wrong of 1,854 values after 30 random edits typed into the Sheets UI |
-| PDF export (this dossier) vs the screen | 2,391 of 2,410 words within 1 px of where the editor draws them |
-| Incremental recalculation | 162 of 17,220 formulas in 7.30 ms (median) against 92.8 ms for all: 12.7× faster, 0 mismatches over 40 edits |
+| PDF export (this dossier) vs the screen | 2,418 of 2,440 words within 1 px of where the editor draws them |
+| Incremental recalculation | 162 of 17,220 formulas in 6.93 ms (median) against 115.9 ms for all: 16.7× faster, 0 mismatches over 40 edits |
 | Vitest | 202 pass, 0 fail: 90 unit and engine tests, the 111 LibreOffice cases one by one, and their summary |
 
 Timings: 4 cores, Intel(R) Xeon(R) Processor @ 2.60GHz, Node v22.23.4.
@@ -65,7 +65,7 @@ src/proof/    what /proof runs in the browser (the oracle comparison is shared w
 - **Text as one string plus one mark per character.** Every edit is a splice and the caret is one number; runs are rebuilt for drawing. Rejected: a tree of runs, where a delete across bold and italic has to merge nodes.
 - **Undo as snapshots of plain JSON**, typing merged word by word. Rejected: inverse operations for every command, more code for the same result at this deck size.
 - **The original dossier is read-only; the first edit forks a copy** to `/d/<id>` in IndexedDB, so every judge sees the same original.
-- **Spreadsheet: a dependency graph with incremental recalculation** (Kahn order, Tarjan for loops, a hash index for SUMIF-style ranges). Rejected: recomputing everything, 13× slower on the sample workbook.
+- **Spreadsheet: a dependency graph with incremental recalculation** (Kahn order, Tarjan for loops, a hash index for SUMIF-style ranges). Rejected: recomputing everything, 17× slower on the sample workbook.
 
 ## What is real, synthetic or simulated
 
