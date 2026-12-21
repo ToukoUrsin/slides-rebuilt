@@ -1,49 +1,19 @@
 // The virtualised grid: only the cells in view exist in the DOM, at any size of sheet.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, PointerEvent as RPE, KeyboardEvent, MouseEvent as RME } from 'react';
+import { useEffect, useLayoutEffect, KeyboardEvent, MouseEvent as RME } from 'react';
 import type { App } from '../state/app';
 import { rangeLabel } from '../state/app';
 import { ROW_H, HEADER_H, ROWHEAD_W } from '../state/doc';
-import { colToName, localKey, keyCol } from '../engine/address';
+import { colToName, localKey } from '../engine/address';
 import { display } from '../engine/format';
-import { isError, CellError } from '../engine/values';
 import { FormulaInput, textWidth } from './FormulaInput';
 import { findRefs } from './formulaText';
-
-function bsearch(xs: Float64Array, x: number) {
-  let lo = 0, hi = xs.length - 2;
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (xs[mid] <= x) lo = mid; else hi = mid - 1; }
-  return lo;
-}
-
-type Drag =
-  | { kind: 'select' }
-  | { kind: 'point'; r: number; c: number }
-  | { kind: 'fill' }
-  | { kind: 'cols'; from: number }
-  | { kind: 'rows'; from: number }
-  | { kind: 'resize'; col: number; x0: number; w0: number };
+import { useGridState } from './gridState';
+import { makeGridPointer } from './gridPointer';
 
 export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number) => void }) {
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const colHeadRef = useRef<HTMLDivElement>(null);
-  const rowHeadRef = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ top: 0, left: 0, w: 1200, h: 800 });
-  const drag = useRef<Drag | null>(null);
-  const touch = useRef<{ x: number; y: number; r: number; c: number; moved: boolean } | null>(null);
-  const touchAt = useRef(-1e9); // last touch pointerdown, to tell a long press from a double tap
-  const [guide, setGuide] = useState<number | null>(null);
-  const raf = useRef(0);
-
-  const sheet = app.sheet;
-  const rows = app.rowCount(), cols = app.colCount();
-  const ui = app.doc.ui.get(sheet);
-  const colX = useMemo(() => {
-    const a = new Float64Array(cols + 1);
-    for (let c = 0; c < cols; c++) a[c + 1] = a[c] + app.doc.width(sheet, c);
-    return a;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [app.version, sheet, cols]);
-  const totalW = colX[cols], totalH = rows * ROW_H;
+  const st = useGridState(app, onMenu);
+  const { bodyRef, colHeadRef, rowHeadRef, view, setView, drag, touch, touchAt, guide, sheet, rows, ui, colX, totalW, applyHeaders, onScroll, r0, r1, c0, c1, cols, totalH } = st;
+  const { hit, autoScroll, onBodyDown, onBodyMove, onBodyUp, onFillDown, colFromX, rowFromY, onColDown, onColMove, onColUp, autofit, onRowDown, onRowMove } = makeGridPointer(st);
 
   useEffect(() => {
     app.focusGrid = () => bodyRef.current?.focus({ preventScroll: true });
@@ -89,162 +59,6 @@ export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.r, target.c, sheet]);
 
-  function applyHeaders(top: number, left: number) {
-    if (colHeadRef.current) colHeadRef.current.style.transform = `translateX(${-left}px)`;
-    if (rowHeadRef.current) rowHeadRef.current.style.transform = `translateY(${-top}px)`;
-  }
-  const onScroll = () => {
-    const el = bodyRef.current!;
-    applyHeaders(el.scrollTop, el.scrollLeft);
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(() => setView((v) => ({ ...v, top: el.scrollTop, left: el.scrollLeft })));
-  };
-
-  // visible window (+ overscan)
-  const r0 = Math.max(0, Math.floor(view.top / ROW_H) - 3);
-  const r1 = Math.min(rows - 1, Math.ceil((view.top + view.h) / ROW_H) + 3);
-  const c0 = Math.max(0, bsearch(colX, view.left) - 1);
-  const c1 = Math.min(cols - 1, bsearch(colX, view.left + view.w) + 1);
-
-  const hit = (e: { clientX: number; clientY: number }) => {
-    const el = bodyRef.current!;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left + el.scrollLeft, y = e.clientY - rect.top + el.scrollTop;
-    return { r: Math.max(0, Math.min(rows - 1, Math.floor(y / ROW_H))), c: Math.max(0, Math.min(cols - 1, bsearch(colX, x))) };
-  };
-
-  const autoScroll = (e: RPE) => {
-    const el = bodyRef.current!;
-    const rect = el.getBoundingClientRect();
-    if (e.clientY > rect.bottom - 16) el.scrollTop += ROW_H;
-    else if (e.clientY < rect.top + 8) el.scrollTop -= ROW_H;
-    if (e.clientX > rect.right - 16) el.scrollLeft += 40;
-    else if (e.clientX < rect.left + 8) el.scrollLeft -= 40;
-  };
-
-  // ---------- body pointer ----------
-  const onBodyDown = (e: RPE<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('.fi, .err-tip')) return;
-    const { r, c } = hit(e);
-    if (e.pointerType === 'touch') { touch.current = { x: e.clientX, y: e.clientY, r, c, moved: false }; touchAt.current = performance.now(); return; }
-    const pr = app.pointRef;
-    if (app.editing && e.shiftKey && pr && app.caret === pr.end && app.pointAt(pr.r, pr.c, r, c)) { e.preventDefault(); return; }
-    if (app.editing && app.pointAt(r, c)) {
-      e.preventDefault();
-      drag.current = { kind: 'point', r, c };
-      bodyRef.current!.setPointerCapture(e.pointerId);
-      return;
-    }
-    e.preventDefault();
-    if (app.editing) app.commitEdit();
-    app.select(r, c, e.shiftKey);
-    bodyRef.current!.focus({ preventScroll: true });
-    drag.current = { kind: 'select' };
-    bodyRef.current!.setPointerCapture(e.pointerId);
-  };
-  const onBodyMove = (e: RPE<HTMLDivElement>) => {
-    const t = touch.current;
-    if (t && (Math.abs(e.clientX - t.x) > 8 || Math.abs(e.clientY - t.y) > 8)) t.moved = true;
-    const d = drag.current;
-    if (!d) return;
-    autoScroll(e);
-    const { r, c } = hit(e);
-    if (d.kind === 'select') { if (r !== app.focusEnd.r || c !== app.focusEnd.c) app.select(r, c, true); }
-    else if (d.kind === 'point') app.pointAt(d.r, d.c, r, c);
-    else if (d.kind === 'fill') app.setFillPreview(r, c);
-  };
-  const onBodyUp = (e: RPE<HTMLDivElement>) => {
-    const d = drag.current;
-    drag.current = null;
-    if (d?.kind === 'fill') app.applyFill();
-    const t = touch.current;
-    touch.current = null;
-    if (t && !t.moved && e.pointerType === 'touch') {
-      const { r, c } = t;
-      const s = app.sel;
-      if (app.editing) {
-        if (app.pointAt(r, c)) return;
-        app.commitEdit();
-      }
-      if (s.r1 === s.r2 && s.c1 === s.c2 && s.ar === r && s.ac === c && !app.editing) app.startEdit('cell');
-      else app.select(r, c);
-    }
-  };
-  const onFillDown = (e: RPE<HTMLDivElement>) => {
-    e.stopPropagation();
-    e.preventDefault();
-    if (app.editing) app.commitEdit();
-    drag.current = { kind: 'fill' };
-    bodyRef.current!.setPointerCapture(e.pointerId);
-  };
-
-  // ---------- headers ----------
-  const colFromX = (clientX: number) => {
-    const rect = bodyRef.current!.getBoundingClientRect();
-    return Math.max(0, Math.min(cols - 1, bsearch(colX, clientX - rect.left + bodyRef.current!.scrollLeft)));
-  };
-  const rowFromY = (clientY: number) => {
-    const rect = bodyRef.current!.getBoundingClientRect();
-    return Math.max(0, Math.min(rows - 1, Math.floor((clientY - rect.top + bodyRef.current!.scrollTop) / ROW_H)));
-  };
-  const onColDown = (e: RPE<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const target = e.target as HTMLElement;
-    const handle = target.dataset.resize;
-    if (handle !== undefined) {
-      const col = Number(handle);
-      drag.current = { kind: 'resize', col, x0: e.clientX, w0: app.doc.width(sheet, col) };
-      setGuide(colX[col + 1]);
-    } else {
-      if (app.editing) app.commitEdit();
-      const c = colFromX(e.clientX);
-      app.selectColumn(c, e.shiftKey);
-      drag.current = { kind: 'cols', from: e.shiftKey ? app.sel.ac : c };
-      bodyRef.current!.focus({ preventScroll: true });
-    }
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onColMove = (e: RPE<HTMLDivElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    if (d.kind === 'resize') setGuide(colX[d.col] + Math.max(24, d.w0 + e.clientX - d.x0));
-    else if (d.kind === 'cols') { autoScroll(e); const c = colFromX(e.clientX); app.selectColumn(c, true); app.sel = { ...app.sel, ac: d.from }; }
-  };
-  const onColUp = (e: RPE<HTMLDivElement>) => {
-    const d = drag.current;
-    drag.current = null;
-    if (d?.kind === 'resize') { setGuide(null); app.resizeColumn(d.col, d.w0 + e.clientX - d.x0); }
-  };
-  const autofit = (col: number) => {
-    const s = app.doc.wb.sheet(sheet);
-    let w = 40;
-    if (s) for (const [k] of s.cells) if (keyCol(k) === col) {
-      const r = Math.floor(k / 1024);
-      const st = ui?.styles.get(k);
-      const t = display(app.doc.wb.value(sheet, r, col), st).text;
-      w = Math.max(w, textWidth(t, (st?.b ? '600 ' : '') + '13px Inter, system-ui, sans-serif') + 14);
-    }
-    app.resizeColumn(col, Math.min(600, w));
-  };
-  const onRowDown = (e: RPE<HTMLDivElement>) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    if (app.editing) app.commitEdit();
-    const r = rowFromY(e.clientY);
-    app.selectRow(r, e.shiftKey);
-    drag.current = { kind: 'rows', from: e.shiftKey ? app.sel.ar : r };
-    bodyRef.current!.focus({ preventScroll: true });
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onRowMove = (e: RPE<HTMLDivElement>) => {
-    const d = drag.current;
-    if (d?.kind !== 'rows') return;
-    autoScroll(e);
-    app.selectRow(rowFromY(e.clientY), true);
-    app.sel = { ...app.sel, ar: d.from };
-  };
 
   // ---------- keyboard ----------
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -410,3 +224,4 @@ export function Grid({ app, onMenu }: { app: App; onMenu: (x: number, y: number)
     </div>
   );
 }
+

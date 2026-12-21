@@ -1,0 +1,101 @@
+/* Dialogs, toast, present, explode, print pages and the narrow-screen layout of the Slides editor. */
+/* ---- dialogs, toast ---- */
+.dlg-back { position: fixed; inset: 0; z-index: 4000; background: rgba(31,35,40,.35); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.dlg { background: #fff; border-radius: 10px; padding: 20px 22px; width: 440px; max-width: 100%; max-height: 90vh; overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.25); display: flex; flex-direction: column; gap: 10px; }
+.dlg.wide { width: 620px; }
+.dlg h2 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+.dlg p { margin: 0; }
+.dlg label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--s-muted); }
+.dlg input, .dlg select { font: 14px var(--font); padding: 7px 9px; border: 1px solid #c9ced6; border-radius: 6px; color: var(--s-ink); }
+.dlg input:focus, .dlg select:focus { outline: 2px solid var(--s-blue); outline-offset: -1px; }
+.dlg .hint { font-size: 12px; color: var(--s-muted); }
+.dlg .err { color: #b42318; font-size: 13px; }
+.dlg-act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.dlg-act button, .fatal .primary { border-radius: 6px; padding: 7px 16px; cursor: pointer; border: 1px solid #c9ced6; background: #fff; font-size: 14px; text-decoration: none; color: inherit; }
+.dlg-act .primary, .fatal .primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+.seg { display: flex; gap: 0; border: 1px solid #c9ced6; border-radius: 6px; overflow: hidden; align-self: flex-start; }
+.seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: #fff; padding: 6px 14px; cursor: pointer; }
+.seg button.on { background: #d6e4fd; color: #0b3d91; }
+.keys { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.keys div { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--s-line); padding: 5px 0; font-size: 13px; }
+.keys dd { margin: 0; }
+.keys kbd { font: 12px var(--font); background: var(--s-tool); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.decklist { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.decklist a { color: #1f6feb; }
+.s-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 4500; background: #1f2328; color: #fff; padding: 9px 16px; border-radius: 6px; font-size: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.25); max-width: calc(100vw - 32px); }
+
+/* ---- present ---- */
+.present { position: fixed; inset: 0; z-index: 5000; background: #000; display: flex; align-items: center; justify-content: center; cursor: none; }
+.present:hover { cursor: default; }
+.present > div:first-child { position: relative; overflow: hidden; }
+.present .slide { position: absolute; left: 0; top: 0; }
+.present-bar { position: fixed; left: 16px; bottom: 16px; display: flex; gap: 6px; align-items: center; background: rgba(31,35,40,.85); color: #fff; border-radius: 6px; padding: 4px 8px; opacity: 0; transition: opacity .2s; font-size: 13px; }
+.present:hover .present-bar, .present-bar:focus-within { opacity: 1; }
+.present-bar button { background: none; border: 0; color: #fff; font-size: 14px; padding: 4px 8px; cursor: pointer; border-radius: 4px; }
+.present-bar button:hover { background: rgba(255,255,255,.15); }
+
+/* ---- explode ---- */
+.explode { position: fixed; inset: 0; z-index: 4800; background: radial-gradient(ellipse at 50% 40%, #2b3038, #0f1114); display: flex; flex-direction: column; align-items: center; justify-content: center; perspective: 2200px; color: #fff; overflow: hidden; }
+.ex-head { position: absolute; top: 18px; left: 22px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ex-head span { color: #aab1ba; font-size: 13px; }
+.ex-scene { position: absolute; left: 50%; top: 54%; width: 0; height: 0; transform-style: preserve-3d; }
+.ex-rig { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.ex-layer { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2,.8,.2,1); outline: 1px solid rgba(255,255,255,.35); }
+.ex-layer .slide { position: absolute; inset: 0; }
+.ex-layer:not(:first-child) { background: rgba(255,255,255,.03); }
+.ex-ui { position: absolute; inset: 0; }
+.ex-label { position: absolute; left: 100%; top: 0; margin-left: 24px; white-space: nowrap; font-size: 26px; color: #dfe3e8; transition: opacity .6s .5s; }
+.ex-label b { color: #fff; margin-right: 8px; }
+@media (prefers-reduced-motion: reduce) { .ex-rig, .ex-layer { transition: none; } .caret { animation: none; } }
+
+/* ---- print: one slide per 960x540 page, vector text ---- */
+.print-root { display: none; }
+@page { size: 960px 540px; margin: 0; }
+@media print {
+  html, body, #root { height: auto !important; background: #fff; }
+  .sapp { position: static; display: block; background: #fff; }
+  .sapp > :not(.print-root) { display: none !important; }
+  .print-root { display: block; }
+  .print-page { width: 960px; height: 540px; overflow: hidden; break-after: page; page-break-after: always; position: relative; }
+  .print-page:last-child { break-after: auto; page-break-after: auto; }
+  .print-page .slide { position: absolute; left: 0; top: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---- narrow screens: filmstrip moves under the slide ---- */
+@media (max-width: 900px) {
+  .s-links, .s-clone { display: none; }
+  .s-top .s-clone.always { display: inline; }
+}
+@media (max-width: 700px) {
+  /* the toolbar scrolls sideways here: fade its right edge so a cut-off control reads as "more this way" */
+  .stoolbar { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 28px; }
+  .s-top { flex-wrap: wrap; padding: 6px 8px 0; gap: 6px; min-height: 0; }
+  .s-actions { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
+  .hide-s { display: none; }
+  .badge.orig { display: none; }
+  .menubar { overflow-x: auto; max-width: calc(100vw - 50px); scrollbar-width: none; }
+  .stoolbar { margin: 4px 6px; }
+  .s-body { flex-direction: column; }
+  .workspace { flex: none; order: -1; height: calc((100vw - 20px) * 0.5625 + 20px); }
+  .filmstrip { width: auto; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, 170px); justify-content: center; align-content: start; gap: 10px; overflow-y: auto; padding: 10px 8px 24px; border-top: 1px solid var(--s-line); background: #fff; }
+  .thumb { margin: 0; position: relative; }
+  .thumb .n { position: absolute; right: 6px; bottom: 5px; z-index: 1; width: auto; font-size: 11px; line-height: 16px; background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px var(--s-line, #e1e4e8); border-radius: 4px; padding: 0 5px; }
+  .tbox { width: 170px; height: 95.6px; }
+  .slide.mini { transform: scale(0.17709); }
+  .add-slide { margin: 0; width: 170px; height: 95.6px; }
+  .ex-label { font-size: 34px; }
+}
+.mobile-label { display: none; }
+@media (max-width: 900px) { .mobile-label { display: block; text-align: center; font-size: 11px; color: var(--s-muted); padding: 2px 0 4px; background: #fff; } }
+.present-label { position: fixed; right: 12px; bottom: 8px; font-size: 11px; color: rgba(255,255,255,.45); pointer-events: none; }
+.ex-clone { font-size: 11px !important; color: #8a929c !important; }
+
+/* placeholder hint: only on the editing stage, never in the filmstrip, present mode or the PDF */
+.tx-ph { display: none; }
+.stage .tx-ph { display: block; position: absolute; inset: 0; padding: inherit; color: #80868b; pointer-events: none; font-weight: inherit; }
+.stage .tx.v-middle .tx-ph { display: flex; flex-direction: column; justify-content: center; }
+.stage .tx.v-bottom .tx-ph { display: flex; flex-direction: column; justify-content: flex-end; }
+.dlg .field-err { margin: -4px 0 6px; font-size: 13px; }
+.dlg input[aria-invalid="true"] { border-color: #c5221f; }
+.dlg .primary:disabled { opacity: .5; cursor: default; }

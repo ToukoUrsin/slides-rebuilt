@@ -1,10 +1,11 @@
 // Workbook model: sheets, cells, dependency graph and incremental recalculation.
-import { localKey, keyRow, keyCol, cellId, idSheet, idRow, idCol, MAX_ROWS, MAX_COLS } from './address';
-import { parseFormula, walkRefs, ParseError, Node } from './parser';
-import { evalNode, EvalEnv } from './evaluate';
-import { CellError, ERR, Scalar, isError, parseNumber } from './values';
+import { localKey, keyRow, keyCol, cellId, MAX_ROWS, MAX_COLS } from './address';
+import { Node } from './parser';
+import { EvalEnv } from './evaluate';
+import { CellError, Scalar, isError, parseNumber } from './values';
 import { print, Rewrite } from './refs';
-import { clearAggCache } from './functions';
+import { evaluate as evaluate_, cellById as cellById_, cyclicNodes as cyclicNodes_, recalc as recalc_ } from './recalc';
+import { recompileAll as recompileAll_, compile as compile_, dependentsOf as dependentsOf_, unlink as unlink_, link as link_ } from './graph';
 
 export type Raw = string | number | boolean;
 
@@ -20,8 +21,8 @@ export interface SheetData {
   cells: Map<number, Cell>; // key = localKey(row, col)
 }
 
-type RangeDep = { sheet: number; r1: number; r2: number; c1: number; c2: number; owner: number };
-type Precedents = { cells: number[]; ranges: RangeDep[] };
+export type RangeDep = { sheet: number; r1: number; r2: number; c1: number; c2: number; owner: number };
+export type Precedents = { cells: number[]; ranges: RangeDep[] };
 
 export interface Change { sheet: number; row: number; col: number; raw: Raw | null }
 export interface RecalcStats { recomputed: number; ms: number; cycles: number }
@@ -42,10 +43,10 @@ export const isFormula = (raw: Raw | null | undefined): raw is string => typeof 
 
 export class Workbook {
   sheets: SheetData[] = [];
-  private nextSheetId = 1;
-  private prec = new Map<number, Precedents>();
-  private deps = new Map<number, Set<number>>();
-  private rangeIdx = new Map<number, Map<number, Set<RangeDep>>>(); // sheet -> col -> deps
+  nextSheetId = 1;
+  prec = new Map<number, Precedents>();
+  deps = new Map<number, Set<number>>();
+  rangeIdx = new Map<number, Map<number, Set<RangeDep>>>(); // sheet -> col -> deps
   /** set by the last recalculation */
   lastStats: RecalcStats = { recomputed: 0, ms: 0, cycles: 0 };
 
@@ -118,7 +119,7 @@ export class Workbook {
     return this.lastStats;
   }
 
-  private rewriteFormulas(w: Rewrite) {
+  rewriteFormulas(w: Rewrite) {
     for (const s of this.sheets)
       for (const c of s.cells.values())
         if (c.ast) {
@@ -136,9 +137,9 @@ export class Workbook {
     return this.sheetCache(sheet)?.get(localKey(row, col))?.value ?? null;
   }
 
-  private cacheId = -1;
-  private cacheSheet: Map<number, Cell> | undefined;
-  private sheetCache(id: number) {
+  cacheId = -1;
+  cacheSheet: Map<number, Cell> | undefined;
+  sheetCache(id: number) {
     if (id !== this.cacheId) {
       this.cacheId = id;
       this.cacheSheet = this.sheet(id)?.cells;
@@ -157,10 +158,10 @@ export class Workbook {
     this.extCache.set(sheet, out);
     return out;
   }
-  private extCache = new Map<number, { rows: number; cols: number }>();
+  extCache = new Map<number, { rows: number; cols: number }>();
 
   // ---------- graph ----------
-  private env(sheet: number): EvalEnv {
+  env(sheet: number): EvalEnv {
     return {
       sheet,
       sheetId: (name) => this.sheetByName(name)?.id ?? null,
@@ -168,89 +169,20 @@ export class Workbook {
     };
   }
 
-  private link(id: number, ast: Node) {
-    const sheet = idSheet(id);
-    const p: Precedents = { cells: [], ranges: [] };
-    walkRefs(ast, (r) => {
-      const s = r.sheet === undefined ? sheet : this.sheetByName(r.sheet)?.id;
-      if (s === undefined) return;
-      if (r.t === 'ref') {
-        const pid = cellId(s, r.row, r.col);
-        p.cells.push(pid);
-        let set = this.deps.get(pid);
-        if (!set) this.deps.set(pid, (set = new Set()));
-        set.add(id);
-      } else {
-        const d: RangeDep = {
-          sheet: s,
-          r1: Math.min(r.a.row, r.b.row), r2: Math.max(r.a.row, r.b.row),
-          c1: Math.min(r.a.col, r.b.col), c2: Math.max(r.a.col, r.b.col),
-          owner: id,
-        };
-        p.ranges.push(d);
-        let cols = this.rangeIdx.get(s);
-        if (!cols) this.rangeIdx.set(s, (cols = new Map()));
-        for (let c = d.c1; c <= d.c2; c++) {
-          let set = cols.get(c);
-          if (!set) cols.set(c, (set = new Set()));
-          set.add(d);
-        }
-      }
-    });
-    this.prec.set(id, p);
-  }
+  link(id: number, ast: Node) { return link_(this, id, ast); }
 
-  private unlink(id: number) {
-    const p = this.prec.get(id);
-    if (!p) return;
-    for (const pid of p.cells) this.deps.get(pid)?.delete(id);
-    for (const d of p.ranges) {
-      const cols = this.rangeIdx.get(d.sheet);
-      if (cols) for (let c = d.c1; c <= d.c2; c++) cols.get(c)?.delete(d);
-    }
-    this.prec.delete(id);
-  }
+  unlink(id: number) { return unlink_(this, id); }
 
-  /** Formula cells that read this cell directly. */
-  private dependentsOf(id: number, out: (dep: number) => void) {
-    const set = this.deps.get(id);
-    if (set) for (const d of set) out(d);
-    const ranges = this.rangeIdx.get(idSheet(id))?.get(idCol(id));
-    if (ranges) {
-      const row = idRow(id);
-      for (const d of ranges) if (row >= d.r1 && row <= d.r2) out(d.owner);
-    }
-  }
+  dependentsOf(id: number, out: (dep: number) => void) { return dependentsOf_(this, id, out); }
 
   /** Precedents of a formula cell (for highlighting and the dossier's graph view). */
   precedentsOf(sheet: number, row: number, col: number): Precedents | undefined {
     return this.prec.get(cellId(sheet, row, col));
   }
 
-  private compile(id: number, cell: Cell) {
-    this.unlink(id);
-    cell.ast = undefined;
-    if (!isFormula(cell.raw)) {
-      cell.value = literal(cell.raw);
-      return;
-    }
-    try {
-      cell.ast = parseFormula(cell.raw.slice(1));
-      this.link(id, cell.ast);
-    } catch (e) {
-      cell.value = e instanceof ParseError ? ERR.parse(e.message) : ERR.parse('Formula parse error.');
-    }
-  }
+  compile(id: number, cell: Cell) { return compile_(this, id, cell); }
 
-  private recompileAll() {
-    this.prec.clear();
-    this.deps.clear();
-    this.rangeIdx.clear();
-    this.cacheId = -1;
-    this.extCache.clear();
-    for (const s of this.sheets) for (const [k, c] of s.cells) this.compile(cellId(s.id, keyRow(k), keyCol(k)), c);
-    this.recalcAll();
-  }
+  recompileAll() { return recompileAll_(this); }
 
   // ---------- writing ----------
   /** Applies user edits and recalculates only what depends on them. */
@@ -296,140 +228,13 @@ export class Workbook {
     return this.recalc(all, false);
   }
 
-  /**
-   * Recalculates the seeds' dependents in dependency order (Kahn), then marks cycles (Tarjan)
-   * with a circular-reference error and finishes the cells that only depend on them.
-   */
-  recalc(seeds: number[], expand: boolean): RecalcStats {
-    const t0 = performance.now();
-    const dirty = new Set<number>();
-    const stack = [...seeds];
-    if (expand) {
-      while (stack.length) {
-        const id = stack.pop()!;
-        if (dirty.has(id)) continue;
-        dirty.add(id);
-        this.dependentsOf(id, (d) => { if (!dirty.has(d)) stack.push(d); });
-      }
-    } else for (const id of seeds) dirty.add(id);
+  recalc(seeds: number[], expand: boolean): RecalcStats { return recalc_(this, seeds, expand); }
 
-    // in-degree inside the dirty set
-    const indeg = new Map<number, number>();
-    for (const id of dirty) indeg.set(id, 0);
-    const edges = new Map<number, number[]>();
-    for (const id of dirty) {
-      const outs: number[] = [];
-      this.dependentsOf(id, (d) => { if (dirty.has(d) && d !== id) { outs.push(d); indeg.set(d, indeg.get(d)! + 1); } });
-      edges.set(id, outs);
-    }
-    // self references
-    const selfRef = new Set<number>();
-    for (const id of dirty) this.dependentsOf(id, (d) => { if (d === id) selfRef.add(id); });
+  cyclicNodes(nodes: number[], edges: Map<number, number[]>, selfRef: Set<number>): Set<number> { return cyclicNodes_(this, nodes, edges, selfRef); }
 
-    let recomputed = 0;
-    const done = new Set<number>();
-    const run = (queue: number[]) => {
-      clearAggCache();
-      while (queue.length) {
-        const id = queue.pop()!;
-        done.add(id);
-        if (this.evaluate(id)) recomputed++;
-        for (const d of edges.get(id)!) {
-          const n = indeg.get(d)! - 1;
-          indeg.set(d, n);
-          if (n === 0 && !done.has(d) && !selfRef.has(d)) queue.push(d);
-        }
-      }
-    };
-    run([...dirty].filter((id) => indeg.get(id) === 0 && !selfRef.has(id)));
+  cellById(id: number): Cell | undefined { return cellById_(this, id); }
 
-    let cycles = 0;
-    if (done.size < dirty.size) {
-      const rest = [...dirty].filter((id) => !done.has(id));
-      const cyclic = this.cyclicNodes(rest, edges, selfRef);
-      cycles = cyclic.size;
-      for (const id of cyclic) {
-        const c = this.cellById(id);
-        if (c) c.value = ERR.circular();
-        done.add(id);
-        recomputed++;
-      }
-      // release dependents of cycle nodes
-      const queue: number[] = [];
-      for (const id of cyclic) for (const d of edges.get(id)!) {
-        if (done.has(d)) continue;
-        const n = indeg.get(d)! - 1;
-        indeg.set(d, n);
-        if (n === 0) queue.push(d);
-      }
-      run(queue);
-      // anything left waits on a cycle through a path we could not order: mark it too
-      for (const id of rest) if (!done.has(id)) { const c = this.cellById(id); if (c) c.value = ERR.circular(); }
-    }
-    this.lastStats = { recomputed, ms: performance.now() - t0, cycles };
-    return this.lastStats;
-  }
-
-  private cyclicNodes(nodes: number[], edges: Map<number, number[]>, selfRef: Set<number>): Set<number> {
-    const inSet = new Set(nodes);
-    const index = new Map<number, number>(), low = new Map<number, number>();
-    const onStack = new Set<number>();
-    const st: number[] = [];
-    const out = new Set<number>();
-    let i = 0;
-    // iterative Tarjan
-    for (const start of nodes) {
-      if (index.has(start)) continue;
-      const work: [number, number][] = [[start, 0]];
-      while (work.length) {
-        const top = work[work.length - 1];
-        const [v, ei] = top;
-        if (ei === 0) {
-          index.set(v, i); low.set(v, i); i++;
-          st.push(v); onStack.add(v);
-        }
-        const outs = (edges.get(v) || []).filter((w) => inSet.has(w));
-        if (ei < outs.length) {
-          top[1]++;
-          const w = outs[ei];
-          if (!index.has(w)) work.push([w, 0]);
-          else if (onStack.has(w)) low.set(v, Math.min(low.get(v)!, index.get(w)!));
-          continue;
-        }
-        work.pop();
-        if (work.length) {
-          const parent = work[work.length - 1][0];
-          low.set(parent, Math.min(low.get(parent)!, low.get(v)!));
-        }
-        if (low.get(v) === index.get(v)) {
-          const comp: number[] = [];
-          let w: number;
-          do { w = st.pop()!; onStack.delete(w); comp.push(w); } while (w !== v);
-          if (comp.length > 1 || selfRef.has(v)) comp.forEach((x) => out.add(x));
-        }
-      }
-    }
-    return out;
-  }
-
-  private cellById(id: number): Cell | undefined {
-    return this.sheetCache(idSheet(id))?.get(localKey(idRow(id), idCol(id)));
-  }
-
-  /** Evaluates one formula cell; returns false for non-formula cells. */
-  private evaluate(id: number): boolean {
-    const c = this.cellById(id);
-    if (!c || !c.ast) return false;
-    let v: Scalar;
-    try {
-      v = evalNode(c.ast, this.env(idSheet(id)));
-    } catch (e) {
-      v = ERR.value(String((e as Error)?.message || e));
-    }
-    if (v === null) v = 0; // a formula pointing at an empty cell shows 0
-    c.value = v;
-    return true;
-  }
+  evaluate(id: number): boolean { return evaluate_(this, id); }
 
   /** Baseline used by the benchmark: re-evaluate every formula cell in dependency order. */
   recalcEverything(): RecalcStats {
