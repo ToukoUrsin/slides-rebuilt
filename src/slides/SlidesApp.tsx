@@ -83,7 +83,7 @@ export function SlidesApp() {
       else if (key === 'PageDown') s.go(s.cur + 1);
       else if (key === 'PageUp') s.go(s.cur - 1);
       else if (key.length === 1 && !mod && !e.altKey && s.sel.size === 1 && s.selected[0].type === 'text') { s.startEdit(s.selected[0].id); s.type(key); }
-      else if (low === 'x' && !mod && !e.altKey) { s.explode = true; s.emit(); }
+      else if (low === 'x' && e.shiftKey && !mod && !e.altKey) { s.explode = true; s.emit(); }
       else if (key === 'F5') present(e.shiftKey ? s.cur : 0);
       else ok = false;
       if (ok) e.preventDefault();

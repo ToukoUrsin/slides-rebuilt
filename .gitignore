@@ -6,3 +6,4 @@ tests/oracle/out/
 webout
 tests/out/
 public/build.json
+public/proof/run/

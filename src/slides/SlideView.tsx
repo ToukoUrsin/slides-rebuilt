@@ -47,6 +47,24 @@ function markCompose(g: { s: string; m: number[] }): Paras {
   return out.map((p) => (p.length ? p : [{ t: '' }]));
 }
 
+/** Axis ticks on round steps (1, 2, 2.5 or 5 times a power of ten), about four of them. */
+function niceTicks(lo: number, hi: number): number[] {
+  const raw = (hi - lo) / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / p;
+  const step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  const out: number[] = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(Number(t.toPrecision(12)));
+  return out;
+}
+/** Legend rows: items flow left to right and wrap before they run into each other. */
+function legendRows(names: string[], width: number): { x: number; row: number }[] {
+  let x = 0, row = 0;
+  return names.map((name) => {
+    const w = 26 + name.length * 6.4;
+    if (x > 0 && x + w > width) { x = 0; row++; }
+    const at = { x, row }; x += w;
+    return at;
+  });
+}
 function niceMax(v: number) {
   if (v <= 0) return 1;
   const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
@@ -55,7 +73,9 @@ function niceMax(v: number) {
 const fmtN = (v: number) => (Math.abs(v) >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : String(Number(v.toPrecision(3))));
 
 export function Chart({ snap, w, h, title }: { snap: ChartSnap; w: number; h: number; title: string }) {
-  const top = title ? 34 : 10, legend = 24, left = 44, bottom = 26, right = 10;
+  const names = snap.series.map((s) => s.name + (s.values.every((v) => v === null) ? ' (no data)' : ''));
+  const lg = legendRows(names, w - 44 - 10);
+  const top = title ? 34 : 10, legend = 24 + 14 * Math.max(...lg.map((l) => l.row), 0), left = 44, bottom = 26, right = 10;
   const pw = w - left - right, ph = h - top - legend - bottom;
   const all = snap.series.flatMap((s) => s.values.filter((v): v is number => v !== null));
   const min = Math.min(0, ...all), max = niceMax(Math.max(0, ...all));
@@ -64,14 +84,14 @@ export function Chart({ snap, w, h, title }: { snap: ChartSnap; w: number; h: nu
   const n = snap.labels.length, gw = pw / Math.max(1, n), k = snap.series.length;
   const bw = Math.max(1, (gw * 0.78) / k);
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 46))));
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => lo + t * span);
+  const ticks = niceTicks(lo, lo + span);
   return (
     <svg className="chart" width={w} height={h} viewBox={'0 0 ' + w + ' ' + h} role="img" aria-label={(title || 'Chart') + ': ' + snap.series.map((s) => s.name).join(', ')}>
       {title && <text x={left} y={22} className="ct">{title}</text>}
       {snap.series.map((s, i) => (
-        <g key={i} transform={'translate(' + (left + i * Math.min(170, pw / k)) + ',' + (top + 4) + ')'}>
+        <g key={i} transform={'translate(' + (left + lg[i].x) + ',' + (top + 4 + lg[i].row * 14) + ')'}>
           <rect width={10} height={10} y={1} rx={2} fill={SERIES[i % SERIES.length]} />
-          <text x={15} y={10} className="cl">{s.name}{s.values.every((v) => v === null) ? ' (no data)' : ''}</text>
+          <text x={15} y={10} className="cl">{names[i]}</text>
         </g>
       ))}
       {ticks.map((t, i) => (

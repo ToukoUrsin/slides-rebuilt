@@ -55,11 +55,11 @@ SlidesApp
 - SlideView, the one renderer: ElView → TextBody, Chart (SVG), Table; also used by Present, Explode and the print pages
 - Dialogs (link a chart or table, shortcuts, open), Present, Explode, PrintPages, Toast
 
-Code: every source file is under 300 lines (scripts/size-gate.mjs). State: one DeckStore holds the deck (plain JSON: slides → elements → paragraphs → runs), selection, the text caret and the undo stack; React reads it through useSyncExternalStore. Text is a flat model, one string plus one mark per character, so every edit is a splice and the caret is one number. Undo stores snapshots (300 steps); typing merges word by word and undo returns to the slide and caret where the change was made.
+Code: every app source file (src/) is under 300 lines (scripts/size-gate.mjs). State: one DeckStore holds the deck (plain JSON: slides → elements → paragraphs → runs), selection, the text caret and the undo stack; React reads it through useSyncExternalStore. Text is a flat model, one string plus one mark per character, so every edit is a splice and the caret is one number. Undo stores snapshots (300 steps); typing merges word by word and undo returns to the slide and caret where the change was made.
 
 Persistence: IndexedDB, 400 ms after the last change and on page hide. The built-in dossier is read-only; the first edit forks it to /d/<id> and says so. If another tab saves the same deck, an idle tab loads the newer version and a tab with unsaved changes pauses saving and asks which version to keep. Storage full or blocked shows a banner and keeps the tab working. Linked charts keep a snapshot; when the sheet changes a badge on the object and a toolbar button offer Update, and undo puts the old values back.
 
-Keyboard (Cmd on Mac): double-click or Enter edits text, Esc steps back one state; Ctrl+B/I/U; Ctrl+Z/Y for text and objects; Ctrl+D duplicate; Delete; Tab next object (once one is selected; otherwise Tab walks the menus and toolbar, with a 2 px focus ring); arrows nudge 8 px, Shift+arrows 1 px; Ctrl+↑/↓ order; Ctrl+M new slide; Ctrl+Enter present; X explode (typing on a selected text box edits it instead); Ctrl+P export; Ctrl+/ lists all. In text: Alt/Ctrl+arrows by word, Home/End by line, Shift extends.
+Keyboard (Cmd on Mac): double-click or Enter edits text, Esc steps back one state; Ctrl+B/I/U; Ctrl+Z/Y for text and objects; Ctrl+D duplicate; Delete; Tab next object (once one is selected; otherwise Tab walks the menus and toolbar, with a 2 px focus ring); arrows nudge 8 px, Shift+arrows 1 px; Ctrl+↑/↓ order; Ctrl+M new slide; Ctrl+Enter present; Shift+X explode; Ctrl+P export; Ctrl+/ lists all. In text: Alt/Ctrl+arrows by word, Home/End by line, Shift extends.
 
 ### Hardest workflow, edge cases & verification plan
 
@@ -78,7 +78,7 @@ Edge cases handled (each one tested):
 - Linked sheet renamed or deleted: the chart keeps its last values and says the link is broken.
 
 Verification, all in the repository:
-0. Rerun the numbers yourself: https://hk-clone-hackathon-hax-ba.fly.dev/proof replays hostile edits in the real editor, the LibreOffice cases, the linked chart and the benchmark in your browser.
+0. Rerun the checks yourself: https://hk-clone-hackathon-hax-ba.fly.dev/proof replays 9 hostile edits in the real editor, the 111 LibreOffice cases, the linked chart and the benchmark in your browser, and publishes the last full run case by case.
 1. Hostile-edit suite: 29 cases with real key presses in Playwright, 85/85 runs pass in Chromium 160, WebKit 27, Firefox 157 (the real-IME case runs in Chromium only). Any page or console error fails a case.
 2. PDF fidelity: every word in the exported PDF compared word for word with the editor: 2,108 of 2,132 within 1 px.
 3. Linked chart and table: 30 random edits typed into the Sheets UI, each chart bar and table cell checked against the raw CO2 file: 0 wrong of 1,854.
@@ -88,4 +88,4 @@ Finale plan: the same method on the revealed product: core behaviours written do
 
 **Primary stack for the 72-hour Finale:** React 19, TypeScript, Vite, hand-written CSS tokens, Vitest + Playwright (Chromium, WebKit, Firefox), IndexedDB; static deploy on Fly.io from hour 6; no UI kit
 
-**AI tools plan & disclosure:** Solo entry, built with AI coding agents: Claude (Anthropic) through Claude Code. I set the brief, the quality bar and the process the agents work to (idea first, one build, measure everything, independent judges) and decide what ships; the agents designed and wrote the code, tests and the dossier deck. Separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. In the Finale I work the same way. No third-party templates or UI kits; open-source libraries are React, Vite, Vitest, Playwright and Lucide icons. Disclosed in the README and the dossier.
+**AI tools plan & disclosure:** Solo entry, built with AI coding agents: Claude (Anthropic) through Claude Code. I set the brief, the quality bar and the process the agents work to (idea first, one build, measure everything, independent judges) and decide what ships; the agents designed and wrote the code, tests and the dossier deck. Separate agents wrote the formula oracle cases without seeing the engine, and fresh agents judged each round. In the Finale I write the behaviour list and accept or reject every change against it; one agent lane does frontend craft (layout, tokens, motion, parity with the target), another system logic (store, persistence, undo, edge cases), each with its own tests. No third-party templates or UI kits; open-source libraries are React, Vite, Vitest, Playwright and Lucide icons. Disclosed in the README and the dossier.

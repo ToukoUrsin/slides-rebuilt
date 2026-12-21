@@ -13,3 +13,5 @@
 .mono td { font: 12px var(--mono); }
 details summary { cursor: pointer; font-size: 14px; margin: 8px 0; }
 @media (max-width: 700px) { .proof-stats { grid-template-columns: 1fr 1fr; } .cases em { padding-left: 0; } }
+.cases a { margin-left: auto; font-size: 13px; }
+.muted { color: var(--muted); }

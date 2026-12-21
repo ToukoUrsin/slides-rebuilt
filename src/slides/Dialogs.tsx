@@ -44,7 +44,7 @@ export const SHORTCUTS: [string, string][] = [
   ['Select all', MOD + 'A'], ['Duplicate', MOD + 'D'], ['Delete', 'Delete'], ['Nudge (1 px with Shift)', 'Arrow keys'], ['Move without snapping', 'Hold Alt while dragging'],
   ['Keep aspect ratio', 'Shift while resizing a corner'], ['Next / previous object', 'Tab / Shift+Tab'], ['Bring forward / send backward', MOD + '↑ / ' + MOD + '↓'],
   ['New slide', MOD + 'M'], ['Next / previous slide', 'Page Down / Page Up'], ['Move slide (filmstrip focused)', MOD + '↑ / ' + MOD + '↓'],
-  ['Present', MOD + 'Enter'], ['Explode the slide into layers', 'X'], ['Export PDF', MOD + 'P'], ['This list', MOD + '/'],
+  ['Present', MOD + 'Enter'], ['Explode the slide into layers', 'Shift+X'], ['Export PDF', MOD + 'P'], ['This list', MOD + '/'],
 ];
 
 export function Dialogs({ s }: { s: DeckStore }) {

@@ -35,7 +35,7 @@ export function partB(add: Add) {
       'Arrows nudge 8 px, Shift+arrows 1 px',
       'Ctrl+↑/↓ forward/backward · Ctrl+M new slide',
       'Ctrl+Enter present · Ctrl+P export',
-      'X explode into layers (typing on a selected text box edits it)',
+      'Shift+X explode into layers (typing on a selected text box edits it)',
       '',
       '**Focus:** a 2 px #1f6feb ring on every control; Tab walks the menus and toolbar, and cycles objects once one is selected.',
       '**Motion:** caret blinks at 1.06 s; layers explode in 0.8 s; all of it stops under prefers-reduced-motion.',
@@ -86,7 +86,7 @@ export function partB(add: Add) {
   ];
   const k = (v: number) => v.toLocaleString('en-US');
   add([
-    ...head('Measured, not claimed · rerun them in your browser at /proof', 'Numbers from the final commit'),
+    ...head('Measured, not claimed · four of these rerun in your browser at /proof', 'Numbers from the final commit'),
     ...big(46, 104, 280, 182, n.oracle.matched + '/' + n.oracle.cases, 'formula cases match LibreOffice. A separate agent wrote them without seeing the engine.'),
     ...big(340, 104, 280, 182, fx(n.speedup.median) + '× faster', 'an edit recalculates ' + n.incremental.medianCells + ' of ' + k(n.full.cells) + ' formulas in ' + fx(n.incremental.medianMs) + ' ms, against ' + Math.round(n.full.medianMs) + ' ms for all (median of ' + n.edits + ' edits).'),
     ...big(634, 104, 280, 182, k(n.tests.passed) + ' tests', 'pass in the repository: text model, links, formula engine, oracle and app.'),
@@ -111,7 +111,7 @@ export function partB(add: Add) {
       'No template or UI kit. Nothing of the reference product (code, CSS, icons, fonts, images) was copied or scraped.',
     ), { size: 14 }),
     text(46, 372, 868, 30, P('**Proof you can open**'), { size: 15 }),
-    text(46, 400, 868, 28, P('Live: ' + LIVE.replace('https://', '') + '  (deck at /, spreadsheet at /sheets, every number rerun at /proof)'), { size: 14, color: BLUE, href: LIVE + '/proof' }),
+    text(46, 400, 868, 28, P('Live: ' + LIVE.replace('https://', '') + '  (deck at /, spreadsheet at /sheets, checks you can rerun at /proof)'), { size: 14, color: BLUE, href: LIVE + '/proof' }),
     text(46, 428, 868, 28, P('Code and commit history: ' + REPO.replace('https://', '')), { size: 14, color: BLUE, href: REPO }),
     text(46, 456, 868, 40, P('Licences: my code MIT; Inter and DejaVu fonts under their own free licences; CO2 data from Our World in Data, CC BY 4.0.'), { size: 12, color: MUTED }),
   ]);
@@ -121,7 +121,6 @@ export function partB(add: Add) {
     ['Vire', 'Junction 2026, Helsinki · 2nd overall and winner of the Beyond the Clinic challenge (team entry)', 'vire.fly.dev · github.com/ToukoUrsin/vire', 'https://vire.fly.dev/'],
     ['Dry Run', 'Junction 2026 · winner, Best Use of Tiger Data (team entry)', 'dryrun-junction-2026.fly.dev · github.com/ToukoUrsin/dry-run', 'https://dryrun-junction-2026.fly.dev/'],
     ['Source for both', 'Junction 2026 Closing Ceremony, on Junction\'s own YouTube channel: Vire at 1:44:35, Dry Run at 1:38:52', 'youtube.com/watch?v=nYNQgYVjsHo', 'https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s'],
-    ['LEX', 'Junction 2025 · 2nd in the Bank of Finland regulation challenge (team entry; pinned on my GitHub profile)', 'github.com/behramulukir/junction-2025', 'https://github.com/behramulukir/junction-2025'],
   ];
   add([
     ...head('Before this event', 'Earlier results you can check'),
@@ -145,9 +144,20 @@ export function partB(add: Add) {
   add([
     ...head('Round 2', 'If shortlisted: the 72-hour plan'),
     ...plan.flatMap(([t, d], k) => [
-      shape('rect', 46, 108 + k * 62, 96, 50, k === 2 ? ACC : '#3d5a80', { radius: 6, paras: P('**' + t + '**'), size: 15 }),
-      text(154, 108 + k * 62, 760, 50, P(d), { size: 15, valign: 'middle', color: '#3d444d' }),
+      shape('rect', 46, 108 + k * 62, 86, 50, k === 2 ? ACC : '#3d5a80', { radius: 6, paras: P('**' + t + '**'), size: 14 }),
+      text(142, 108 + k * 62, 400, 50, P(d), { size: 13, valign: 'middle', color: '#3d444d' }),
     ]),
+    ...card(560, 108, 354, 236, P(
+      '**Risks on a target I have not seen**',
+      'The hardest workflow hides behind a simple screen: find it in hour 1 and write its hostile cases first.',
+      'Layout drift at 390 px: overlay screenshots of the target at 1440, 900 and 390 from hour 4.',
+      'Forgotten states: loading skeletons, empty, error and form-validation messages listed per screen in hour 1.',
+      'Time: a cut list ranked by what a judge sees; live from hour 6.',
+    ), { size: 12.5 }),
+    ...card(560, 356, 354, 136, P(
+      '**Who does what**',
+      'I write the behaviour list and accept or reject every change against it. Agent lane 1: frontend craft (layout, tokens, motion, parity). Lane 2: system logic (store, persistence, undo, edge cases). Each lane has its own tests.',
+    ), { size: 12.5 }),
   ]);
 
 }

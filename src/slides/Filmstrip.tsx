@@ -22,7 +22,7 @@ export function Filmstrip({ s }: { s: DeckStore }) {
         <div key={sl.id} className={'thumb' + (i === s.cur ? ' on' : '')} role="button" aria-label={'Slide ' + (i + 1)} aria-current={i === s.cur}
           onMouseDown={(e) => { e.preventDefault(); s.go(i); (e.currentTarget.parentElement as HTMLElement).focus(); }}>
           <span className="n">{i + 1}</span>
-          <div className="tbox"><SlideView slide={sl} className="mini" /></div>
+          <div className="tbox" aria-hidden="true"><SlideView slide={sl} className="mini" /></div>
         </div>
       ))}
       <button type="button" className="add-slide" onClick={() => s.addSlide()}><Plus size={16} /> New slide</button>

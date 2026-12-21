@@ -89,6 +89,7 @@
 .marquee { position: absolute; border: 1px solid #1f6feb; background: rgba(31,111,235,.08); }
 .drawbox { position: absolute; border: 1px dashed #1f6feb; background: rgba(31,111,235,.06); }
 .workspace.drawing, .workspace.drawing * { cursor: crosshair !important; }
+.fatal, .fatal h1 { font-family: var(--font); }
 .fatal-label { margin-top: 24px; font-size: 12px; color: #59636e; }
 .editbox { position: absolute; outline: 1px dashed #1f6feb; outline-offset: 0; }
 .textsel { position: absolute; background: rgba(31,111,235,.28); }

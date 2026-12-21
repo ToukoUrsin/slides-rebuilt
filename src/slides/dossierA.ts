@@ -12,7 +12,7 @@ export function partA(add: Add) {
     ...card(46, 318, 560, 112, P('**Open this deck live and edit your own copy**', 'Your first edit makes a private copy in your browser. Export PDF gives you your own version of this file.'), { size: 15 }),
     text(52, 434, 560, 28, P(LIVE.replace('https://', '')), { size: 16, color: BLUE, href: LIVE + '/' }),
     text(52, 462, 560, 28, P('Source: ' + REPO.replace('https://', '')), { size: 14, color: BLUE, href: REPO }),
-    text(660, 462, 254, 28, P('**Rerun every number: /proof**'), { size: 14, color: BLUE, href: LIVE + '/proof' }),
+    text(660, 462, 254, 28, P('**Rerun the checks: /proof**'), { size: 14, color: BLUE, href: LIVE + '/proof' }),
     shape('rect', 660, 318, 254, 136, '#fde7d9', { radius: 8 }),
     text(672, 326, 232, 124, P('**Two products, one engine**', 'Slides, rebuilt (this deck)', 'Sheets, rebuilt (' + n.oracle.matched + '/' + n.oracle.cases + ' formula cases match LibreOffice)', 'Both live, both public.'), { size: 14, color: '#7a2a06' }),
   ]);
@@ -82,7 +82,7 @@ export function partA(add: Add) {
       ['Editing text', ACC, 'IME starts → Composing · Esc → Selected (an empty new box is removed with its undo step)'],
       ['Composing (IME)', '#9a3412', 'IME commits → Editing text; only then is the text written to the deck'],
       ['Drawing', B3, 'Rectangle or Ellipse armed · drag or click → the new shape, Selected · Esc → Idle'],
-      ['Present, Explode', B1, 'from Idle or Selected: Ctrl+Enter or X · Esc → back to the slide you were on'],
+      ['Present, Explode', B1, 'from Idle or Selected: Ctrl+Enter or Shift+X · Esc → back to the slide you were on'],
     ] as [string, string, string][]).flatMap(([st, c, tr], i) => [box(46, 108 + i * 48, 136, 34, st, c), text(190, 104 + i * 48, 340, 49, P(tr), { size: 13, color: '#3d444d' })]),
     ...card(540, 104, 374, 392, P(
       '**Persistence**',

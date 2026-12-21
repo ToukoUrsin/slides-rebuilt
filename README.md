@@ -3,7 +3,7 @@
 A presentation editor written from scratch, with Google Slides as the reference, linked to a spreadsheet written from scratch with its own formula engine. The Round 1 dossier for the haX.baby Clone Hackathon is a deck made in this editor and exported by its own Export PDF. **Clone Hackathon build · not affiliated with Google.**
 
 - **Live editor:** https://hk-clone-hackathon-hax-ba.fly.dev (opens on the dossier; your first edit makes your own copy in your browser)
-- **Check every number yourself:** https://hk-clone-hackathon-hax-ba.fly.dev/proof (runs in your browser, nothing is sent or saved)
+- **Rerun the checks yourself:** https://hk-clone-hackathon-hax-ba.fly.dev/proof (runs in your browser, nothing is sent or saved)
 - **Spreadsheet:** https://hk-clone-hackathon-hax-ba.fly.dev/sheets (5,668 rows of real CO2 data)
 
 ## Check it in two minutes
@@ -11,7 +11,7 @@ A presentation editor written from scratch, with Google Slides as the reference,
 1. Open **/proof** and press **Run all checks**. The page drives the real editor in a frame with the events your browser sends after a key press, an IME or a paste, runs the 111 formula cases against LibreOffice's answers, puts 30 random countries through the linked chart and compares every value with the raw data, and times the recalculation. Every failure is listed.
 2. Open the live editor, double-click any text and type. The URL changes to `/d/<id>`: that copy is yours; the original stays as it is.
 3. Go to slide 9, open **/sheets**, type another country in `Compare!B2`, come back: the chart and table say the sheet changed. Press **Update**, then **Ctrl+Z**.
-4. Press **X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** for a PDF with real text.
+4. Press **Shift+X** to explode the slide into its layers, **Ctrl+Enter** to present, **Export PDF** for a PDF with real text.
 
 ## Numbers
 
@@ -42,7 +42,7 @@ sh tests/e2e/full.sh                              # all of it, then numbers.json
 
 ## Code map
 
-Every source file is under 300 lines and 16 KB; `node scripts/size-gate.mjs` checks it and prints the table.
+Every app source file in src/ is under 300 lines and 16 KB; `node scripts/size-gate.mjs` checks it and prints the table.
 
 ```
 src/slides/   the editor
