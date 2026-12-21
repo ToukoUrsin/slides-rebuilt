@@ -284,7 +284,8 @@ async def back_after_first_edit_returns_to_original(pg, base):
     await pg.keyboard.press('End'); await pg.keyboard.type(' x')
     await pg.wait_for_function('location.pathname.startsWith("/d/")')
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(500)
-    await pg.go_back()
+    # the browser's Back (history.back(): page.go_back() waits for a load that a same-page history step never fires in WebKit)
+    await pg.evaluate('history.back()')
     await pg.wait_for_function('location.pathname === "/" && window.__slides && window.__slides.mode === "ready" && window.__slides.isOriginal', timeout=10000)
 
 @case
