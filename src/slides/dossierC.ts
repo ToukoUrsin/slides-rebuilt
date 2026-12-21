@@ -6,7 +6,7 @@ export function partC(add: Add) {
   // 13 the method on an unseen product, and this entry's routes
   const routes: [string, string, string][] = [
     ['/', 'the dossier deck, read-only', 'built-in deck + the Sheets document; the first edit forks to /d/<id>'],
-    ['/d/<id>', 'your copy', 'IndexedDB "slides-rebuilt"; an unknown id says copies live in the browser that made them'],
+    ['/d/<id>', 'your copy', 'IndexedDB "slides-rebuilt"; an unknown id explains where copies live'],
     ['/sheets', 'the spreadsheet', 'IndexedDB "sheets-clone"; unsaved cell writes kept in localStorage'],
     ['/proof', 'the checks', 'cases, LibreOffice answers, co2.json; saves nothing it keeps'],
     ['/bench', 'the benchmark', 'the sample workbook; saves nothing'],
