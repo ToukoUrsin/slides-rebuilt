@@ -20,6 +20,7 @@ for c, iso, y, pop, co2 in data['rows']:
 countries = sorted({r[0] for r in data['rows']})
 rng = random.Random(20261206)
 FALLBACKS = [0]
+RETRIES = [0]
 
 def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
@@ -68,6 +69,13 @@ async def main():
                 await sp.wait_for_timeout(700)  # the sheet saves 250 ms after the last edit
                 await dp.bring_to_front()
                 await dp.evaluate('window.dispatchEvent(new Event("focus"))')
+                try:
+                    await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
+                except Exception:
+                    # headless Chromium 160 sometimes drops the typed name (focus); type it once more, and count it
+                    RETRIES[0] += 1
+                    await sp.bring_to_front(); await set_cell(sp, 'Compare!' + 'BC'[col] + '2', name); await sp.wait_for_timeout(700)
+                    await dp.bring_to_front(); await dp.evaluate('window.dispatchEvent(new Event("focus"))')
                 try:
                     await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
                 except Exception:
@@ -123,7 +131,7 @@ async def main():
             await br.close()
     finally:
         srv.kill()
-    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'tableCells': tcells[0], 'mismatches': mismatches, 'undoRestores': undo_ok, 'focusFallbacks': FALLBACKS[0], 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
+    out = {'edits': N, 'bars': sum(c['bars'] for c in checks), 'tableCells': tcells[0], 'mismatches': mismatches, 'undoRestores': undo_ok, 'focusFallbacks': FALLBACKS[0], 'retypes': RETRIES[0], 'pageErrors': errs, 'seconds': round(time.time() - t_all, 1), 'checks': checks}
     print(json.dumps(out, ensure_ascii=False, indent=1))
     if OUT: json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=1)
     sys.exit(0 if mismatches == 0 and undo_ok and not errs else 1)

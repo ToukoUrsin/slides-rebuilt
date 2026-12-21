@@ -11,6 +11,7 @@ const engines = ['chromium', 'webkit', 'firefox'].filter((e) => existsSync('test
 const l = read('linked.json'); copyFileSync('tests/out/linked.json', out + 'linked.json');
 const p = read('pdf.json'); copyFileSync('tests/out/pdf.json', out + 'pdf.json');
 const n = JSON.parse(readFileSync('numbers.json', 'utf8'));
-const sha = execSync('git rev-parse HEAD').toString().trim();
+// the commit the run was made on (written before the run starts), else this checkout
+const sha = existsSync('tests/out/run-sha.txt') ? readFileSync('tests/out/run-sha.txt', 'utf8').trim() : execSync('git rev-parse HEAD').toString().trim();
 writeFileSync(out + 'summary.json', JSON.stringify({ sha, at: n.generatedAt, engines, linked: { wrong: l.mismatches, values: l.bars + (l.tableCells || 0), edits: l.edits, file: '/proof/run/linked.json' }, pdf: { within1px: p.within1px, words: p.words, file: '/proof/run/pdf.json' } }, null, 1) + '\n');
 console.log('published', engines.map((e) => e.engine + ' ' + e.passed + '/' + e.total).join(', '));
