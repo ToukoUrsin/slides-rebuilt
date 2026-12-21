@@ -26,17 +26,23 @@ def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p
 
 async def set_cell(sp, ref, value):
-    nb = sp.locator('.namebox')
-    await nb.click(); await nb.fill(ref); await nb.press('Enter')
-    # the name box hands focus back to the grid; headless Chromium 160 sometimes leaves it on <body>,
-    # so focus the grid the way a click on the sheet would (counted in focus_fallbacks)
-    try:
-        await sp.wait_for_function("document.activeElement && document.activeElement.classList.contains('body')", timeout=600)
-    except Exception:
-        FALLBACKS[0] += 1
-        await sp.locator('.body[role=grid]').focus()
-    await sp.wait_for_timeout(80)
-    await sp.keyboard.type(value); await sp.keyboard.press('Enter')
+    # headless Chromium 160 sometimes leaves focus on <body> after the name box, and the typed name is lost;
+    # so check that the cell shows the name and type it again if not (counted in 'retypes' and 'focusFallbacks')
+    for attempt in range(4):
+        nb = sp.locator('.namebox')
+        await nb.click(); await nb.fill(ref); await nb.press('Enter')
+        try:
+            await sp.wait_for_function("document.activeElement && document.activeElement.classList.contains('body')", timeout=600)
+        except Exception:
+            FALLBACKS[0] += 1
+            await sp.locator('.body[role=grid]').focus()
+        await sp.wait_for_timeout(80)
+        await sp.keyboard.type(value); await sp.keyboard.press('Enter')
+        await sp.wait_for_timeout(150)
+        shown = await sp.evaluate("v => [...document.querySelectorAll('.body[role=grid] *')].some(e => e.children.length === 0 && e.textContent === v)", value)
+        if shown: return
+        RETRIES[0] += 1
+    raise AssertionError('could not type %s into %s' % (value, ref))
 
 async def bars(dp):
     return await dp.evaluate("""() => [...document.querySelectorAll('.stage svg.chart rect')].filter(r => r.querySelector('title'))
@@ -69,13 +75,6 @@ async def main():
                 await sp.wait_for_timeout(700)  # the sheet saves 250 ms after the last edit
                 await dp.bring_to_front()
                 await dp.evaluate('window.dispatchEvent(new Event("focus"))')
-                try:
-                    await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
-                except Exception:
-                    # headless Chromium 160 sometimes drops the typed name (focus); type it once more, and count it
-                    RETRIES[0] += 1
-                    await sp.bring_to_front(); await set_cell(sp, 'Compare!' + 'BC'[col] + '2', name); await sp.wait_for_timeout(700)
-                    await dp.bring_to_front(); await dp.evaluate('window.dispatchEvent(new Event("focus"))')
                 try:
                     await dp.wait_for_function('window.__slides.staleCount() > 0', timeout=8000)
                 except Exception:
