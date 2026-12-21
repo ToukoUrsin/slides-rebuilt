@@ -29,7 +29,7 @@ Submitted by Touko Ursin (solo) to the haX.baby Clone Hackathon, Round 1. This f
 1. **Slides, rebuilt and Sheets, rebuilt (this entry)** (live app): https://hk-clone-hackathon-hax-ba.fly.dev/proof  
    What does this prove? An editor built from scratch, no contentEditable. Open /proof and press Run all checks: hostile edits replayed in the real editor, 111/111 formula cases vs LibreOffice, 0 wrong of 1,854 linked values, the recalculation speed-up, in your browser.
 2. **Vire** (live app): https://vire.fly.dev  
-   What does this prove? Junction 2026, Helsinki: 2nd overall and winner of the Beyond the Clinic challenge (team entry). Source: Junction's closing ceremony video, youtube.com/watch?v=nYNQgYVjsHo at 1:44:35. Code: github.com/ToukoUrsin/vire
+   What does this prove? Junction 2026, Espoo: 2nd overall and winner of the Beyond the Clinic challenge (team entry). Source: Junction's closing ceremony video, youtube.com/watch?v=nYNQgYVjsHo at 1:44:35. Code: github.com/ToukoUrsin/vire
 3. **The Even-Parity Tell** (repo): https://github.com/ToukoUrsin/even-parity-tell  
    What does this prove? Junction Quantum Hack 2026: main prize, team hell0 (Aalto). Source: QMill's article names the team and interviews me: qmill.com/en/qmill-at-junction-quantum-hack-2026-
 

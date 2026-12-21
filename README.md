@@ -79,7 +79,7 @@ Slides: no images, no tables you type into (linked tables only), no lists or lin
 
 ## Earlier work
 
-- **Vire** (Junction 2026, Helsinki): 2nd overall and winner of the Beyond the Clinic challenge, team entry. Live: https://vire.fly.dev · code: https://github.com/ToukoUrsin/vire
+- **Vire** (Junction 2026, Espoo): 2nd overall and winner of the Beyond the Clinic challenge, team entry. Live: https://vire.fly.dev · code: https://github.com/ToukoUrsin/vire
 - Source: the Junction 2026 Closing Ceremony on Junction's YouTube channel, https://www.youtube.com/watch?v=nYNQgYVjsHo&t=6275s (2nd place, 1:44:35).
 - **The Even-Parity Tell** (Junction Quantum Hack 2026): main prize and 1st in the QMill challenge, team hell0 from Aalto. Source: QMill's article names the team and interviews Touko Ursin, https://qmill.com/en/qmill-at-junction-quantum-hack-2026- · code: https://github.com/ToukoUrsin/even-parity-tell
 
